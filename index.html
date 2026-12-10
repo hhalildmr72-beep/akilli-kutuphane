@@ -70,7 +70,6 @@
 
     .container { max-width: 1160px; margin: 26px auto; padding: 0 18px; }
 
-    /* Uyarı Bantları (100m Konum ve Mola Süre Aşımı) */
     .alert-banner {
       display: none;
       background: linear-gradient(90deg, #dc2626, #b91c1c);
@@ -188,6 +187,7 @@
     .btn-coffee { background: #8b5cf6; color: white; border: none; padding: 11px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; }
     .btn-success { background: #059669; color: white; border: none; padding: 11px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; }
     .btn-danger { background: #ef4444; color: white; border: none; padding: 11px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; }
+    .btn-dark-danger { background: #991b1b; color: white; border: none; padding: 11px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; }
     .btn-secondary { background: #e2e8f0; color: #0f172a; border: none; padding: 11px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; }
 
     .modal-overlay {
@@ -291,12 +291,13 @@
   <!-- Yönetici Paneli -->
   <div class="dashboard-card admin-panel" id="adminView">
     <h2 style="margin:0 0 6px; font-size:1.25rem; font-weight:800;">⚙️ Kütüphane Yönetim Paneli</h2>
-    <p style="margin:0 0 18px; color:var(--muted); font-size:0.9rem;">Yeni kütüphane şubesi ekleyebilir veya seçili şubenin masalarını toplu sıfırlayabilirsiniz.</p>
+    <p style="margin:0 0 18px; color:var(--muted); font-size:0.9rem;">Yeni kütüphane şubesi ekleyebilir, seçili şubeyi silebilir veya masaları toplu sıfırlayabilirsiniz.</p>
     
     <div class="admin-row">
       <input type="text" id="newLibName" placeholder="Yeni Şube Adı (Örn: Merkez Kütüphane)" />
       <input type="number" id="newLibCount" placeholder="Masa Sayısı" value="12" min="1" max="100" style="width:130px;" />
       <button class="btn-success" onclick="addLibrary()">+ Şube Ekle</button>
+      <button class="btn-dark-danger" onclick="deleteSelectedLibrary()">🗑️ Seçili Şubeyi Sil</button>
     </div>
 
     <hr style="border:none; border-top:1px solid #e2e8f0; margin:18px 0;">
@@ -360,22 +361,20 @@
   const db = firebase.database();
 
   const ADMIN_PASS = "12876066028";
-  const COFFEE_BREAK_MS = 30 * 60 * 1000; // 30 Dakika Kahve Molası
-  const MEAL_BREAK_MS = 60 * 60 * 1000;   // 1 Saat (60 Dakika) Yemek Molası
-  const GRACE_DURATION_MS = 2 * 60 * 1000; // 2 Dakika Ek Uyarı Süresi
-  const MAX_DISTANCE_METERS = 100;         // 100 Metre Konum Sınırı
+  const COFFEE_BREAK_MS = 30 * 60 * 1000;
+  const MEAL_BREAK_MS = 60 * 60 * 1000;
+  const GRACE_DURATION_MS = 2 * 60 * 1000;
+  const MAX_DISTANCE_METERS = 100;
 
   let librariesData = {};
   let myDesk = JSON.parse(localStorage.getItem('myDesk') || 'null');
   let adminUnlocked = false;
 
-  // Konum ve 120 Saniye Uyarı Değişkenleri
   let currentCoords = null;
   let geoTimer = null;
   let secondsLeft = 120;
   let isGeoSimActive = false;
 
-  // Firebase Bağlantı Kontrolü
   db.ref('.info/connected').on('value', (snap) => {
     const connEl = document.getElementById('connStatus');
     if (snap.val() === true) {
@@ -389,7 +388,6 @@
     }
   });
 
-  // Gerçek Zamanlı Masa Verisi Dinleyici
   db.ref('libraries').on('value', (snapshot) => {
     const data = snapshot.val();
     if (!data) {
@@ -409,7 +407,6 @@
     renderDesks();
   });
 
-  // GPS Konum Takibini Başlat
   initGeoTracking();
 
   function initGeoTracking() {
@@ -458,7 +455,6 @@
     );
   }
 
-  // İki GPS Koordinatı Arası Mesafeyi Metre Cinsinden Hesapla (Haversine Formülü)
   function calculateDistanceMeters(lat1, lon1, lat2, lon2) {
     const R = 6371000;
     const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -471,7 +467,6 @@
     return R * c;
   }
 
-  // 100m Uzaklaşma 120 Saniye Geri Sayımını Başlat
   function startGeoCountdown() {
     if (!myDesk || geoTimer) return;
     secondsLeft = 120;
@@ -518,7 +513,6 @@
     return `${m}:${s}`;
   }
 
-  // Her saniye mola sayaçlarını kontrol et
   setInterval(() => {
     checkBreakTimers();
     if (Object.keys(librariesData).length > 0) {
@@ -542,7 +536,6 @@
           const isMine = myDesk && myDesk.libId === libId && myDesk.deskId === dKey;
           const label = desk.breakType === 'coffee' ? '☕ Kahve Molası (30 Dk)' : '🍽️ Yemek Molası (1 Saat)';
 
-          // Mola süresi + 2 dakika ek süre dolduysa masayı otomatik boşa düşür
           if (remainingMs <= -GRACE_DURATION_MS) {
             db.ref(`libraries/${libId}/desks/${dKey}`).update({
               status: 'free',
@@ -653,7 +646,6 @@
       container.appendChild(card);
     });
 
-    // İstatistik Kartlarını Güncelle
     document.getElementById('statsBar').innerHTML = `
       <div class="stat-card"><small>Toplam Masa</small><div class="num">${total}</div></div>
       <div class="stat-card"><small>Boş Masa</small><div class="num" style="color:#059669;">${freeCount}</div></div>
@@ -667,7 +659,6 @@
     document.getElementById('progressFill').style.width = `${rate}%`;
   }
 
-  // Masaya Tıklama İşlemi
   function handleDeskClick(libId, deskId, desk) {
     const isMine = myDesk && myDesk.libId === libId && myDesk.deskId === deskId;
 
@@ -707,7 +698,6 @@
     localStorage.setItem('myDesk', JSON.stringify(myDesk));
   }
 
-  // Kendi Masam İşlem Penceresi (30 Dk Kahve Molası + 1 Saat Yemek Molası + Çıkış)
   function openMyDeskModal(libId, deskId, desk) {
     const modal = document.getElementById('myDeskModal');
     const title = document.getElementById('myDeskModalTitle');
@@ -772,7 +762,6 @@
     myDesk = null;
   }
 
-  // Görünüm Geçişi ve Yönetici Şifre Kontrolü
   function switchView(view) {
     document.getElementById('studentView').style.display = view === 'student' ? 'block' : 'none';
     document.getElementById('adminView').style.display = view === 'admin' ? 'block' : 'none';
@@ -804,7 +793,6 @@
     }
   }
 
-  // Yönetici Fonksiyonları
   function addLibrary() {
     const name = document.getElementById('newLibName').value.trim();
     const count = parseInt(document.getElementById('newLibCount').value) || 12;
@@ -822,6 +810,29 @@
     db.ref('libraries/' + id).set({ name, desks }).then(() => {
       document.getElementById('newLibName').value = '';
       alert(`✅ "${name}" şubesi ${count} masa ile eklendi.`);
+    });
+  }
+
+  function deleteSelectedLibrary() {
+    const libKeys = Object.keys(librariesData);
+    if (libKeys.length <= 1) {
+      alert('⚠️ Sistemde en az 1 şube bulunmalıdır; tek kalan şube silinemez.');
+      return;
+    }
+
+    const libId = document.getElementById('libSelect').value;
+    const lib = librariesData[libId];
+    if (!lib) return;
+
+    if (!confirm(`⚠️ "${lib.name}" şubesini ve içindeki tüm masaları kalıcı olarak silmek istediğinize emin misiniz?`)) return;
+
+    db.ref('libraries/' + libId).remove().then(() => {
+      if (myDesk && myDesk.libId === libId) {
+        stopGeoCountdown();
+        localStorage.removeItem('myDesk');
+        myDesk = null;
+      }
+      alert(`🗑️ "${lib.name}" şubesi silindi.`);
     });
   }
 
@@ -885,7 +896,6 @@
     alert('⚡ Mola süreniz test amacıyla 5 saniyeye indirildi.');
   }
 
-  // QR Kod Modalı
   function openQrModal() {
     const currentUrl = window.location.href;
     document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(currentUrl)}`;
