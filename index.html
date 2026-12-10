@@ -70,7 +70,7 @@
 
     .container { max-width: 1160px; margin: 26px auto; padding: 0 18px; }
 
-    /* Uyarı Bantları (100m Konum ve Yemek Molası Süre Aşımı) */
+    /* Uyarı Bantları (100m Konum ve Mola Süre Aşımı) */
     .alert-banner {
       display: none;
       background: linear-gradient(90deg, #dc2626, #b91c1c);
@@ -185,8 +185,10 @@
     .admin-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
     .btn-primary { background: var(--primary); color: white; border: none; padding: 11px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; }
     .btn-warning { background: #f59e0b; color: white; border: none; padding: 11px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; }
+    .btn-coffee { background: #8b5cf6; color: white; border: none; padding: 11px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; }
     .btn-success { background: #059669; color: white; border: none; padding: 11px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; }
     .btn-danger { background: #ef4444; color: white; border: none; padding: 11px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; }
+    .btn-secondary { background: #e2e8f0; color: #0f172a; border: none; padding: 11px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; }
 
     .modal-overlay {
       display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
@@ -206,7 +208,7 @@
     <div class="brand-icon">🏛️</div>
     <div>
       <h1>Akıllı Kütüphane Sistemi</h1>
-      <span>Konum & Yemek Molası Korumalı Canlı Masa Platformu</span>
+      <span>Konum & Mola Korumalı Canlı Masa Platformu</span>
     </div>
   </div>
   <div class="nav-btns">
@@ -221,27 +223,30 @@
   <div class="alert-banner" id="geoWarningBanner">
     <div>
       <div style="font-size:1.05rem; font-weight:800;">⚠️ Kütüphane Alanından 100m Uzaklaştınız!</div>
-      <div style="font-size:0.86rem; opacity:0.95; margin-top:3px;">Süre dolmadan kütüphane alanına dönmezseniz masanız otomatik olarak boşa düşecektir.</div>
+      <div style="font-size:0.86rem; opacity:0.95; margin-top:3px;">Çıkış yapmayı unuttuysanız veya 120 saniye içinde kütüphaneye dönmezseniz masanız otomatik boşa düşecektir.</div>
     </div>
-    <div class="countdown-badge" id="countdownText">02:00</div>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <div class="countdown-badge" id="countdownText">02:00</div>
+      <button onclick="leaveMyDeskNow()" style="background:#0f172a; color:white; border:none; padding:10px 14px; border-radius:10px; font-weight:700; cursor:pointer;">🚪 Şimdi Çıkış Yap</button>
+    </div>
   </div>
 
-  <!-- Aktif Yemek Molası Bilgi Bandı -->
+  <!-- Aktif Mola Bilgi Bandı (Kahve 30 Dk veya Yemek 1 Saat) -->
   <div class="break-info-banner" id="myBreakInfoBanner">
     <div>
-      <div style="font-size:1.05rem; font-weight:800;">🍽️ Yemek Molasındasınız (1 Saat Hak)</div>
+      <div style="font-size:1.05rem; font-weight:800;" id="myBreakBannerTitle">🍽️ Moladasınız</div>
       <div style="font-size:0.86rem; opacity:0.95; margin-top:3px;">Masanız sizin adınıza korunuyor. Döndüğünüzde masanıza tıklayıp molayı sonlandırabilirsiniz.</div>
     </div>
     <div style="display:flex; align-items:center; gap:10px;">
-      <div class="countdown-badge" style="color:#d97706;" id="myBreakTimerText">60:00</div>
+      <div class="countdown-badge" style="color:#d97706;" id="myBreakTimerText">30:00</div>
       <button onclick="endMyBreak()" style="background:#0f172a; color:white; border:none; padding:10px 14px; border-radius:10px; font-weight:700; cursor:pointer;">✅ Masaya Döndüm</button>
     </div>
   </div>
 
-  <!-- Yemek Molası Süre Aşımı (2 Dakika Kritik Uyarı Bandı) -->
+  <!-- Mola Süre Aşımı (2 Dakika Kritik Uyarı Bandı) -->
   <div class="alert-banner" id="breakOverdueBanner">
     <div>
-      <div style="font-size:1.05rem; font-weight:800;">🚨 Yemek Molası Süreniz (1 Saat) Doldu!</div>
+      <div style="font-size:1.05rem; font-weight:800;" id="breakOverdueTitle">🚨 Mola Süreniz Doldu!</div>
       <div style="font-size:0.86rem; opacity:0.95; margin-top:3px;">2 dakika içinde masanıza dönüp onay vermezseniz masanız otomatik olarak boşa düşecektir!</div>
     </div>
     <div style="display:flex; align-items:center; gap:10px;">
@@ -279,8 +284,8 @@
   <!-- Öğrenci Görünümü -->
   <div class="dashboard-card" id="studentView">
     <h2 style="margin:0 0 6px; font-size:1.25rem; font-weight:800;">Canlı Masa Yerleşim Planı</h2>
-    <p style="margin:0 0 18px; color:var(--muted); font-size:0.9rem;">Boş (yeşil) masalara tıklayarak rezerve edebilir, kendi masanıza tıklayarak <strong>1 saatlik yemek molası</strong> verebilir veya çıkış yapabilirsiniz.</p>
-    <div id="desksContainer"></div>
+    <p style="margin:0 0 18px; color:var(--muted); font-size:0.9rem;">Boş (yeşil) masalara tıklayarak rezerve edebilir, kendi masanıza tıklayarak <strong>30 dk kahve molası</strong>, <strong>1 saat yemek molası</strong> verebilir veya çıkış yapabilirsiniz.</p>
+    <div id="desksContainer" class="grid"></div>
   </div>
 
   <!-- Yönetici Paneli -->
@@ -299,7 +304,21 @@
     <div class="admin-row">
       <button class="btn-danger" onclick="resetAllDesks()">🔄 Seçili Şubedeki Tüm Masaları Boşalt</button>
       <button class="btn-primary" onclick="toggleGeoSim()">🧪 Test: 100m Konum Uyarısını Aç/Kapat</button>
-      <button class="btn-warning" onclick="fastForwardMyBreak()">⚡ Test: Yemek Molamı 5 Saniyeye İndir</button>
+      <button class="btn-warning" onclick="fastForwardMyBreak()">⚡ Test: Molamı 5 Saniyeye İndir</button>
+    </div>
+  </div>
+</div>
+
+<!-- Yönetici Şifre Modalı -->
+<div class="modal-overlay" id="adminAuthModal" onclick="closeAdminAuthModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div style="font-size:2.4rem; margin-bottom:6px;">🔐</div>
+    <h3 style="margin:0 0 6px; font-weight:800;">Yönetim Paneli Girişi</h3>
+    <p style="margin:0 0 14px; color:var(--muted); font-size:0.9rem;">Devam etmek için yönetici şifresini giriniz:</p>
+    <input type="password" id="adminPassInput" placeholder="Yönetici Şifresi" style="width:100%; text-align:center;" onkeydown="if(event.key==='Enter') verifyAdminPass()" />
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="verifyAdminPass()">Giriş Yap</button>
+      <button class="btn-secondary" onclick="closeAdminAuthModal()">İptal</button>
     </div>
   </div>
 </div>
@@ -340,14 +359,23 @@
   firebase.initializeApp(firebaseConfig);
   const db = firebase.database();
 
-  const BREAK_DURATION_MS = 60 * 60 * 1000; // 1 Saat (60 dakika)
-  const GRACE_DURATION_MS = 2 * 60 * 1000;  // 2 Dakika uyarı süresi
+  const ADMIN_PASS = "12876066028";
+  const COFFEE_BREAK_MS = 30 * 60 * 1000; // 30 Dakika Kahve Molası
+  const MEAL_BREAK_MS = 60 * 60 * 1000;   // 1 Saat (60 Dakika) Yemek Molası
+  const GRACE_DURATION_MS = 2 * 60 * 1000; // 2 Dakika Ek Uyarı Süresi
+  const MAX_DISTANCE_METERS = 100;         // 100 Metre Konum Sınırı
 
   let librariesData = {};
   let myDesk = JSON.parse(localStorage.getItem('myDesk') || 'null');
+  let adminUnlocked = false;
+
+  // Konum ve 120 Saniye Uyarı Değişkenleri
+  let currentCoords = null;
   let geoTimer = null;
   let secondsLeft = 120;
+  let isGeoSimActive = false;
 
+  // Firebase Bağlantı Kontrolü
   db.ref('.info/connected').on('value', (snap) => {
     const connEl = document.getElementById('connStatus');
     if (snap.val() === true) {
@@ -361,12 +389,13 @@
     }
   });
 
+  // Gerçek Zamanlı Masa Verisi Dinleyici
   db.ref('libraries').on('value', (snapshot) => {
     const data = snapshot.val();
     if (!data) {
       const defaultDesks = {};
       for (let i = 1; i <= 12; i++) {
-        defaultDesks['masa_' + i] = { name: 'Masa ' + i, status: 'free', user: '', breakUntil: null };
+        defaultDesks['masa_' + i] = { name: 'Masa ' + i, status: 'free', user: '', breakUntil: null, breakType: '' };
       }
       db.ref('libraries/merkez').set({
         name: 'Merkez Kütüphane (Zemin Kat)',
@@ -380,7 +409,116 @@
     renderDesks();
   });
 
-  // Her saniye yemek molası sayaçlarını ve süresi dolan masaları kontrol et
+  // GPS Konum Takibini Başlat
+  initGeoTracking();
+
+  function initGeoTracking() {
+    const geoEl = document.getElementById('geoStatus');
+    if (!navigator.geolocation) {
+      geoEl.textContent = '📍 Tarayıcı Konumu Desteklemiyor';
+      return;
+    }
+
+    navigator.geolocation.watchPosition(
+      (pos) => {
+        currentCoords = {
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude
+        };
+
+        if (myDesk && myDesk.anchorLat && myDesk.anchorLng && !isGeoSimActive) {
+          const dist = Math.round(calculateDistanceMeters(
+            myDesk.anchorLat, myDesk.anchorLng,
+            currentCoords.lat, currentCoords.lng
+          ));
+
+          if (dist > MAX_DISTANCE_METERS) {
+            geoEl.textContent = `⚠️ Kütüphane Dışı (${dist}m)`;
+            geoEl.style.background = '#fef2f2';
+            geoEl.style.color = '#991b1b';
+            startGeoCountdown();
+          } else {
+            geoEl.textContent = `📍 Kütüphane İçi (${dist}m)`;
+            geoEl.style.background = '#eff6ff';
+            geoEl.style.color = '#1d4ed8';
+            stopGeoCountdown();
+          }
+        } else if (!isGeoSimActive) {
+          geoEl.textContent = '📍 Konum Aktif (100m Korumalı)';
+          geoEl.style.background = '#eff6ff';
+          geoEl.style.color = '#1d4ed8';
+        }
+      },
+      () => {
+        geoEl.textContent = '⚠️ Konum İzni Verilmedi';
+        geoEl.style.background = '#fffbeb';
+        geoEl.style.color = '#92400e';
+      },
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+    );
+  }
+
+  // İki GPS Koordinatı Arası Mesafeyi Metre Cinsinden Hesapla (Haversine Formülü)
+  function calculateDistanceMeters(lat1, lon1, lat2, lon2) {
+    const R = 6371000;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  }
+
+  // 100m Uzaklaşma 120 Saniye Geri Sayımını Başlat
+  function startGeoCountdown() {
+    if (!myDesk || geoTimer) return;
+    secondsLeft = 120;
+    const banner = document.getElementById('geoWarningBanner');
+    const countdownEl = document.getElementById('countdownText');
+    banner.style.display = 'flex';
+    countdownEl.textContent = formatSeconds(secondsLeft);
+
+    geoTimer = setInterval(() => {
+      secondsLeft--;
+      countdownEl.textContent = formatSeconds(secondsLeft);
+
+      if (secondsLeft <= 0) {
+        stopGeoCountdown();
+        if (myDesk) {
+          const { libId, deskId } = myDesk;
+          db.ref(`libraries/${libId}/desks/${deskId}`).update({
+            status: 'free',
+            user: '',
+            breakUntil: null,
+            breakType: ''
+          });
+          localStorage.removeItem('myDesk');
+          myDesk = null;
+          isGeoSimActive = false;
+          alert('⏰ Kütüphane alanından 100m uzaklaştığınız ve 120 saniye içinde dönmediğiniz için masanız otomatik olarak boşa çıkarıldı.');
+        }
+      }
+    }, 1000);
+  }
+
+  function stopGeoCountdown() {
+    if (geoTimer) {
+      clearInterval(geoTimer);
+      geoTimer = null;
+    }
+    secondsLeft = 120;
+    document.getElementById('geoWarningBanner').style.display = 'none';
+  }
+
+  function formatSeconds(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  // Her saniye mola sayaçlarını kontrol et
   setInterval(() => {
     checkBreakTimers();
     if (Object.keys(librariesData).length > 0) {
@@ -402,25 +540,30 @@
         if (desk.status === 'break' && desk.breakUntil) {
           const remainingMs = desk.breakUntil - now;
           const isMine = myDesk && myDesk.libId === libId && myDesk.deskId === dKey;
+          const label = desk.breakType === 'coffee' ? '☕ Kahve Molası (30 Dk)' : '🍽️ Yemek Molası (1 Saat)';
 
-          // 1 saat + 2 dakika tamamen dolduysa masayı otomatik boşa düşür
+          // Mola süresi + 2 dakika ek süre dolduysa masayı otomatik boşa düşür
           if (remainingMs <= -GRACE_DURATION_MS) {
             db.ref(`libraries/${libId}/desks/${dKey}`).update({
               status: 'free',
               user: '',
-              breakUntil: null
+              breakUntil: null,
+              breakType: ''
             });
             if (isMine) {
+              stopGeoCountdown();
               localStorage.removeItem('myDesk');
               myDesk = null;
-              alert('⏰ 1 saatlik yemek molanız ve 2 dakikalık ek uyarı süreniz dolduğu için masanız otomatik olarak boşa çıkarıldı.');
+              alert(`⏰ ${label} süreniz ve 2 dakikalık ek uyarı süreniz dolduğu için masanız otomatik olarak boşa çıkarıldı.`);
             }
           } else if (isMine) {
             if (remainingMs > 0) {
               myActiveBreakFound = true;
+              document.getElementById('myBreakBannerTitle').textContent = `${label} Aktif`;
               document.getElementById('myBreakTimerText').textContent = formatMs(remainingMs);
             } else {
               myOverdueFound = true;
+              document.getElementById('breakOverdueTitle').textContent = `🚨 ${label} Süreniz Doldu!`;
               const graceLeft = GRACE_DURATION_MS + remainingMs;
               document.getElementById('breakGraceTimerText').textContent = formatMs(graceLeft);
             }
@@ -463,84 +606,68 @@
     const container = document.getElementById('desksContainer');
     container.innerHTML = '';
 
-    const deskKeys = Object.keys(lib.desks);
+    const deskKeys = Object.keys(lib.desks).sort((a, b) => {
+      const numA = parseInt(a.replace('masa_', '')) || 0;
+      const numB = parseInt(b.replace('masa_', '')) || 0;
+      return numA - numB;
+    });
+
     let total = deskKeys.length;
+    let freeCount = 0;
     let busyCount = 0;
     let breakCount = 0;
-    const now = Date.now();
-
-    const grid = document.createElement('div');
-    grid.className = 'grid';
 
     deskKeys.forEach((dKey) => {
       const desk = lib.desks[dKey];
-      const isBreak = desk.status === 'break';
-      const isBusy = desk.status === 'busy';
-
-      if (isBusy) busyCount++;
-      if (isBreak) breakCount++;
-
       const isMine = myDesk && myDesk.libId === libId && myDesk.deskId === dKey;
 
-      // Eğer benim masam veritabanında boşalmışsa localStorage'ı temizle
-      if (isMine && desk.status === 'free') {
-        localStorage.removeItem('myDesk');
-        myDesk = null;
-      }
-
-      let stateClass = 'free';
-      let icon = '🪑';
-      let badgeText = 'Müsait';
-      let subText = '';
-
-      if (isBreak && desk.breakUntil) {
-        stateClass = 'break';
-        icon = '🍽️';
-        const rem = desk.breakUntil - now;
-        if (rem > 0) {
-          badgeText = `Molada (${formatMs(rem)})`;
-          subText = isMine ? '⭐ Senin Masan' : (desk.user || 'Öğrenci');
-        } else {
-          const graceLeft = Math.max(0, GRACE_DURATION_MS + rem);
-          badgeText = `⚠️ Süre Doldu (${formatMs(graceLeft)})`;
-          subText = 'Boşa Düşüyor!';
-        }
-      } else if (isBusy) {
-        stateClass = 'busy';
-        icon = '🧑‍💻';
-        badgeText = isMine ? '⭐ Senin Masan' : (desk.user || 'Dolu');
-        subText = isMine ? (desk.user || '') : 'Dolu';
-      }
+      if (desk.status === 'free') freeCount++;
+      else if (desk.status === 'busy') busyCount++;
+      else if (desk.status === 'break') breakCount++;
 
       const card = document.createElement('div');
-      card.className = `desk ${stateClass} ${isMine ? 'mine' : ''}`;
+      card.className = `desk ${desk.status} ${isMine ? 'mine' : ''}`;
       card.onclick = () => handleDeskClick(libId, dKey, desk);
+
+      let icon = '🟢';
+      let statusText = 'Boş • Rezerve Et';
+      let subText = isMine ? 'Sizin Masanız' : 'Kullanıma Uygun';
+
+      if (desk.status === 'busy') {
+        icon = isMine ? '🔵' : '🔴';
+        statusText = isMine ? 'Sizin Masanız' : (desk.user || 'Dolu');
+        subText = isMine ? 'İşlem için tıklayın' : 'Meşgul';
+      } else if (desk.status === 'break') {
+        icon = desk.breakType === 'coffee' ? '☕' : '🍽️';
+        const rem = desk.breakUntil ? formatMs(desk.breakUntil - Date.now()) : '';
+        statusText = `${desk.breakType === 'coffee' ? 'Kahve' : 'Yemek'} (${rem})`;
+        subText = isMine ? 'Mola • Dönüş için tıkla' : (desk.user || 'Molada');
+      }
 
       card.innerHTML = `
         <div class="desk-icon">${icon}</div>
         <div class="desk-name">${desk.name}</div>
-        ${subText ? `<div class="desk-sub">${subText}</div>` : ''}
-        <div class="desk-status">${badgeText}</div>
+        <div class="desk-sub">${subText}</div>
+        <div class="desk-status">${statusText}</div>
       `;
-      grid.appendChild(card);
+      container.appendChild(card);
     });
 
-    container.appendChild(grid);
-
-    const occupiedTotal = busyCount + breakCount;
-    const freeCount = total - occupiedTotal;
-    const percent = total > 0 ? Math.round((occupiedTotal / total) * 100) : 0;
-
+    // İstatistik Kartlarını Güncelle
     document.getElementById('statsBar').innerHTML = `
       <div class="stat-card"><small>Toplam Masa</small><div class="num">${total}</div></div>
       <div class="stat-card"><small>Boş Masa</small><div class="num" style="color:#059669;">${freeCount}</div></div>
-      <div class="stat-card"><small>Aktif Oturan</small><div class="num" style="color:#dc2626;">${busyCount}</div></div>
-      <div class="stat-card"><small>Yemek Molasında</small><div class="num" style="color:#d97706;">${breakCount}</div></div>
+      <div class="stat-card"><small>Dolu Masa</small><div class="num" style="color:#dc2626;">${busyCount}</div></div>
+      <div class="stat-card"><small>Molada</small><div class="num" style="color:#d97706;">${breakCount}</div></div>
     `;
-    document.getElementById('occupancyPercent').textContent = `%${percent}`;
-    document.getElementById('progressFill').style.width = `${percent}%`;
+
+    const occupied = busyCount + breakCount;
+    const rate = total > 0 ? Math.round((occupied / total) * 100) : 0;
+    document.getElementById('occupancyPercent').textContent = `%${rate}`;
+    document.getElementById('progressFill').style.width = `${rate}%`;
   }
 
+  // Masaya Tıklama İşlemi
   function handleDeskClick(libId, deskId, desk) {
     const isMine = myDesk && myDesk.libId === libId && myDesk.deskId === deskId;
 
@@ -549,66 +676,77 @@
       return;
     }
 
-    if (desk.status === 'busy') {
-      alert('Bu masa şu anda başka bir öğrenci tarafından kullanılıyor.');
-      return;
-    }
-
-    if (desk.status === 'break') {
-      alert('Bu masanın sahibi şu an 1 saatlik yemek molasında. Süresi dolup dönmezse masa otomatik boşa düşecektir.');
+    if (desk.status !== 'free') {
+      alert(`❌ ${desk.name} şu anda başka bir öğrenci tarafından kullanılıyor.`);
       return;
     }
 
     if (myDesk) {
-      alert('Zaten aktif bir masanız var! Önce kendi masanıza tıklayıp çıkış yapmalısınız.');
+      alert('⚠️ Zaten aktif bir masa rezervasyonunuz bulunuyor. Yeni masa seçmek için önce mevcut masanızdan çıkış yapmalısınız.');
       return;
     }
 
-    const userName = prompt('Adınız ve Soyadınız (veya Öğrenci No):');
+    const userName = prompt(`${desk.name} rezervasyonu için Adınızı ve Soyadınızı girin:`);
     if (!userName || !userName.trim()) return;
 
+    const cleanName = userName.trim();
     db.ref(`libraries/${libId}/desks/${deskId}`).update({
       status: 'busy',
-      user: userName.trim(),
-      breakUntil: null
+      user: cleanName,
+      breakUntil: null,
+      breakType: ''
     });
 
-    myDesk = { libId, deskId };
+    myDesk = {
+      libId,
+      deskId,
+      user: cleanName,
+      anchorLat: currentCoords ? currentCoords.lat : null,
+      anchorLng: currentCoords ? currentCoords.lng : null
+    };
     localStorage.setItem('myDesk', JSON.stringify(myDesk));
   }
 
+  // Kendi Masam İşlem Penceresi (30 Dk Kahve Molası + 1 Saat Yemek Molası + Çıkış)
   function openMyDeskModal(libId, deskId, desk) {
-    document.getElementById('myDeskModalTitle').textContent = `${desk.name} (${desk.user})`;
-    const btnContainer = document.getElementById('myDeskModalButtons');
+    const modal = document.getElementById('myDeskModal');
+    const title = document.getElementById('myDeskModalTitle');
+    const desc = document.getElementById('myDeskModalDesc');
+    const btns = document.getElementById('myDeskModalButtons');
+
+    title.textContent = `${desk.name} (${desk.user})`;
+    btns.innerHTML = '';
 
     if (desk.status === 'break') {
-      document.getElementById('myDeskModalDesc').textContent = 'Şu an yemek molasındasınız. Ne yapmak istersiniz?';
-      btnContainer.innerHTML = `
-        <button class="btn-success" onclick="endMyBreak(); closeMyDeskModal();">✅ Yemekten Döndüm (Masaya Geç)</button>
-        <button class="btn-danger" onclick="leaveMyDesk(); closeMyDeskModal();">🚪 Masadan Tamamen Ayrıl</button>
-        <button style="background:#e2e8f0; color:#334155; border:none; padding:10px; border-radius:10px; font-weight:600; cursor:pointer;" onclick="closeMyDeskModal()">Vazgeç</button>
+      desc.textContent = 'Şu anda moladasınız. Masanıza döndüyseniz molayı sonlandırabilir veya tamamen çıkış yapabilirsiniz:';
+      btns.innerHTML = `
+        <button class="btn-success" onclick="endMyBreak(); closeMyDeskModal();">✅ Masaya Döndüm (Molayı Bitir)</button>
+        <button class="btn-danger" onclick="leaveMyDeskNow(); closeMyDeskModal();">🚪 Kütüphaneden Çıkış Yap</button>
+        <button class="btn-secondary" onclick="closeMyDeskModal()">Vazgeç</button>
       `;
     } else {
-      document.getElementById('myDeskModalDesc').textContent = '1 saatlik yemek molasına çıkabilir veya masayı tamamen boşaltabilirsiniz.';
-      btnContainer.innerHTML = `
-        <button class="btn-warning" onclick="startMyBreak(); closeMyDeskModal();">🍽️ 1 Saatlik Yemek Molasına Çık</button>
-        <button class="btn-danger" onclick="leaveMyDesk(); closeMyDeskModal();">🚪 Masadan Tamamen Ayrıl</button>
-        <button style="background:#e2e8f0; color:#334155; border:none; padding:10px; border-radius:10px; font-weight:600; cursor:pointer;" onclick="closeMyDeskModal()">Vazgeç</button>
+      desc.textContent = 'Masanızı korumaya alarak mola verebilir veya kütüphaneden çıkış yapabilirsiniz:';
+      btns.innerHTML = `
+        <button class="btn-coffee" onclick="startBreak('${libId}', '${deskId}', 'coffee'); closeMyDeskModal();">☕ 30 Dakika Kahve Molası Ver</button>
+        <button class="btn-warning" onclick="startBreak('${libId}', '${deskId}', 'meal'); closeMyDeskModal();">🍽️ 1 Saat Yemek Molası Ver</button>
+        <button class="btn-danger" onclick="leaveMyDeskNow(); closeMyDeskModal();">🚪 Masadan Çıkış Yap (Boşalt)</button>
+        <button class="btn-secondary" onclick="closeMyDeskModal()">Vazgeç</button>
       `;
     }
 
-    document.getElementById('myDeskModal').style.display = 'flex';
+    modal.style.display = 'flex';
   }
 
   function closeMyDeskModal() {
     document.getElementById('myDeskModal').style.display = 'none';
   }
 
-  function startMyBreak() {
-    if (!myDesk) return;
-    db.ref(`libraries/${myDesk.libId}/desks/${myDesk.deskId}`).update({
+  function startBreak(libId, deskId, type) {
+    const duration = type === 'coffee' ? COFFEE_BREAK_MS : MEAL_BREAK_MS;
+    db.ref(`libraries/${libId}/desks/${deskId}`).update({
       status: 'break',
-      breakUntil: Date.now() + BREAK_DURATION_MS
+      breakUntil: Date.now() + duration,
+      breakType: type
     });
   }
 
@@ -616,128 +754,146 @@
     if (!myDesk) return;
     db.ref(`libraries/${myDesk.libId}/desks/${myDesk.deskId}`).update({
       status: 'busy',
-      breakUntil: null
+      breakUntil: null,
+      breakType: ''
     });
   }
 
-  function leaveMyDesk() {
+  function leaveMyDeskNow() {
     if (!myDesk) return;
     db.ref(`libraries/${myDesk.libId}/desks/${myDesk.deskId}`).update({
       status: 'free',
       user: '',
-      breakUntil: null
+      breakUntil: null,
+      breakType: ''
     });
+    stopGeoCountdown();
     localStorage.removeItem('myDesk');
     myDesk = null;
   }
 
-  // Test: Yemek molasını 5 saniyeye düşürerek 2 dakikalık uyarı bandını hemen görmeni sağlar
-  function fastForwardMyBreak() {
-    if (!myDesk) {
-      alert('Önce haritadan bir masa seçip "1 Saatlik Yemek Molasına Çık" başlatmalısın knk!');
-      return;
-    }
-    db.ref(`libraries/${myDesk.libId}/desks/${myDesk.deskId}`).update({
-      status: 'break',
-      breakUntil: Date.now() + 5000 // 5 saniye sonra 1 saat dolmuş sayılacak
-    });
-    switchView('student');
-  }
-
+  // Görünüm Geçişi ve Yönetici Şifre Kontrolü
   function switchView(view) {
     document.getElementById('studentView').style.display = view === 'student' ? 'block' : 'none';
     document.getElementById('adminView').style.display = view === 'admin' ? 'block' : 'none';
   }
 
   function openAdmin() {
-    const pass = prompt('Yönetici Şifresi (Varsayılan: 1234):');
-    if (pass === '1234') {
+    if (adminUnlocked) {
       switchView('admin');
-    } else if (pass !== null) {
-      alert('Hatalı şifre!');
+      return;
+    }
+    document.getElementById('adminPassInput').value = '';
+    document.getElementById('adminAuthModal').style.display = 'flex';
+    setTimeout(() => document.getElementById('adminPassInput').focus(), 100);
+  }
+
+  function closeAdminAuthModal() {
+    document.getElementById('adminAuthModal').style.display = 'none';
+  }
+
+  function verifyAdminPass() {
+    const entered = document.getElementById('adminPassInput').value.trim();
+    if (entered === ADMIN_PASS) {
+      adminUnlocked = true;
+      closeAdminAuthModal();
+      switchView('admin');
+    } else {
+      alert('❌ Hatalı yönetici şifresi! Lütfen tekrar deneyin.');
+      document.getElementById('adminPassInput').value = '';
     }
   }
 
+  // Yönetici Fonksiyonları
   function addLibrary() {
     const name = document.getElementById('newLibName').value.trim();
-    const count = parseInt(document.getElementById('newLibCount').value, 10);
-    if (!name || isNaN(count) || count < 1) {
-      alert('Lütfen geçerli bir şube adı ve masa sayısı girin.');
+    const count = parseInt(document.getElementById('newLibCount').value) || 12;
+    if (!name) {
+      alert('Lütfen şube adını girin.');
       return;
     }
+
     const id = 'sube_' + Date.now();
     const desks = {};
     for (let i = 1; i <= count; i++) {
-      desks['masa_' + i] = { name: 'Masa ' + i, status: 'free', user: '', breakUntil: null };
+      desks['masa_' + i] = { name: 'Masa ' + i, status: 'free', user: '', breakUntil: null, breakType: '' };
     }
-    db.ref(`libraries/${id}`).set({ name, desks });
-    document.getElementById('newLibName').value = '';
-    alert('Yeni şube başarıyla eklendi!');
-    switchView('student');
+
+    db.ref('libraries/' + id).set({ name, desks }).then(() => {
+      document.getElementById('newLibName').value = '';
+      alert(`✅ "${name}" şubesi ${count} masa ile eklendi.`);
+    });
   }
 
   function resetAllDesks() {
     const libId = document.getElementById('libSelect').value;
     const lib = librariesData[libId];
-    if (!lib || !confirm('Bu şubedeki TÜM masalar boşaltılacak. Emin misiniz?')) return;
+    if (!lib || !lib.desks) return;
+
+    if (!confirm(`"${lib.name}" şubesindeki tüm masalar sıfırlanıp boşaltılsın mı?`)) return;
 
     const updates = {};
     Object.keys(lib.desks).forEach((dKey) => {
       updates[`libraries/${libId}/desks/${dKey}/status`] = 'free';
       updates[`libraries/${libId}/desks/${dKey}/user`] = '';
       updates[`libraries/${libId}/desks/${dKey}/breakUntil`] = null;
+      updates[`libraries/${libId}/desks/${dKey}/breakType`] = '';
     });
-    db.ref().update(updates);
-    localStorage.removeItem('myDesk');
-    myDesk = null;
-  }
 
-  function openQrModal() {
-    const url = encodeURIComponent(window.location.href);
-    document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${url}`;
-    document.getElementById('qrModal').style.display = 'flex';
-  }
-  function closeQrModal() {
-    document.getElementById('qrModal').style.display = 'none';
-  }
-
-  if ('geolocation' in navigator) {
-    navigator.geolocation.watchPosition(
-      () => {
-        document.getElementById('geoStatus').textContent = '📍 Konum Doğrulandı (Alan İçi)';
-      },
-      () => {
-        document.getElementById('geoStatus').textContent = '📍 Konum İzni Bekleniyor';
+    db.ref().update(updates).then(() => {
+      if (myDesk && myDesk.libId === libId) {
+        stopGeoCountdown();
+        localStorage.removeItem('myDesk');
+        myDesk = null;
       }
-    );
+      alert('✅ Tüm masalar sıfırlandı.');
+    });
   }
 
   function toggleGeoSim() {
-    const banner = document.getElementById('geoWarningBanner');
-    if (banner.style.display === 'flex') {
-      banner.style.display = 'none';
-      clearInterval(geoTimer);
-      secondsLeft = 120;
-    } else {
-      banner.style.display = 'flex';
-      secondsLeft = 120;
-      geoTimer = setInterval(() => {
-        secondsLeft--;
-        const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
-        const s = String(secondsLeft % 60).padStart(2, '0');
-        document.getElementById('countdownText').textContent = `${m}:${s}`;
-        if (secondsLeft <= 0) {
-          clearInterval(geoTimer);
-          banner.style.display = 'none';
-          if (myDesk) {
-            db.ref(`libraries/${myDesk.libId}/desks/${myDesk.deskId}`).update({ status: 'free', user: '', breakUntil: null });
-            localStorage.removeItem('myDesk');
-            myDesk = null;
-            alert('Süre dolduğu için masanız otomatik olarak boşa çıkarıldı.');
-          }
-        }
-      }, 1000);
+    if (!myDesk) {
+      alert('Önce öğrenci ekranından kendinize bir masa rezerve etmelisiniz.');
+      return;
     }
+    isGeoSimActive = !isGeoSimActive;
+    if (isGeoSimActive) {
+      document.getElementById('geoStatus').textContent = '⚠️ Test: Kütüphane Dışı (115m)';
+      document.getElementById('geoStatus').style.background = '#fef2f2';
+      document.getElementById('geoStatus').style.color = '#991b1b';
+      startGeoCountdown();
+    } else {
+      document.getElementById('geoStatus').textContent = '📍 Konum Aktif (100m Korumalı)';
+      document.getElementById('geoStatus').style.background = '#eff6ff';
+      document.getElementById('geoStatus').style.color = '#1d4ed8';
+      stopGeoCountdown();
+    }
+  }
+
+  function fastForwardMyBreak() {
+    if (!myDesk) {
+      alert('Önce bir masa rezerve edip kahve veya yemek molası başlatmalısınız.');
+      return;
+    }
+    const desk = librariesData[myDesk.libId]?.desks?.[myDesk.deskId];
+    if (!desk || desk.status !== 'break') {
+      alert('Şu anda aktif bir molanız bulunmuyor.');
+      return;
+    }
+    db.ref(`libraries/${myDesk.libId}/desks/${myDesk.deskId}`).update({
+      breakUntil: Date.now() + 5000
+    });
+    alert('⚡ Mola süreniz test amacıyla 5 saniyeye indirildi.');
+  }
+
+  // QR Kod Modalı
+  function openQrModal() {
+    const currentUrl = window.location.href;
+    document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(currentUrl)}`;
+    document.getElementById('qrModal').style.display = 'flex';
+  }
+
+  function closeQrModal() {
+    document.getElementById('qrModal').style.display = 'none';
   }
 </script>
 </body>
