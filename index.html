@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Akıllı Kütüphane | Canlı Masa & Konum Takip Sistemi</title>
+  <title>Akıllı Kütüphane | Yüksek Kapasiteli Canlı Masa & Konum Sistemi</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
-  <!-- Firebase SDK (Realtime Database) -->
+  <!-- Firebase SDK (Cloud Firestore - 1 Milyon Eşzamanlı Bağlantı Kapasiteli) -->
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
 
   <style>
     :root {
@@ -153,6 +153,34 @@
     .progress-bar { width: 100%; height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
     .progress-fill { height: 100%; background: linear-gradient(90deg, #10b981, #2563eb); transition: width 0.5s ease; border-radius: 999px; }
 
+    .floor-tabs {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
+      padding-bottom: 14px; border-bottom: 1px solid #e2e8f0;
+    }
+    .floor-tab {
+      border: 1.5px solid #cbd5e1; background: #f8fafc; color: #334155;
+      padding: 9px 16px; border-radius: 10px; font-weight: 700; font-size: 0.88rem;
+      cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .floor-tab:hover { border-color: var(--primary); color: var(--primary); }
+    .floor-tab.active {
+      background: var(--primary); color: white; border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .floor-section { margin-bottom: 28px; }
+    .floor-section:last-child { margin-bottom: 0; }
+    .floor-header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #f1f5f9; padding: 10px 16px; border-radius: 12px; margin-bottom: 14px;
+      border-left: 4px solid var(--primary);
+    }
+    .floor-header h3 { margin: 0; font-size: 1.02rem; font-weight: 800; color: #0f172a; }
+    .floor-badge {
+      font-size: 0.8rem; font-weight: 700; color: #334155;
+      background: white; padding: 4px 10px; border-radius: 999px; border: 1px solid #cbd5e1;
+    }
+
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
 
     .desk {
@@ -181,7 +209,12 @@
     .desk.break .desk-status { background: #fef3c7; color: #92400e; }
 
     .admin-panel { display: none; }
-    .admin-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+    .admin-box {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px;
+      padding: 18px; margin-bottom: 18px;
+    }
+    .admin-box h3 { margin: 0 0 12px; font-size: 1.02rem; font-weight: 800; color: #0f172a; }
+    .admin-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     .btn-primary { background: var(--primary); color: white; border: none; padding: 11px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; }
     .btn-warning { background: #f59e0b; color: white; border: none; padding: 11px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; }
     .btn-coffee { background: #8b5cf6; color: white; border: none; padding: 11px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; }
@@ -208,7 +241,7 @@
     <div class="brand-icon">🏛️</div>
     <div>
       <h1>Akıllı Kütüphane Sistemi</h1>
-      <span>Konum & Mola Korumalı Canlı Masa Platformu</span>
+      <span>Yüksek Kapasiteli Kat & Konum Korumalı Masa Platformu</span>
     </div>
   </div>
   <div class="nav-btns">
@@ -231,7 +264,7 @@
     </div>
   </div>
 
-  <!-- Aktif Mola Bilgi Bandı (Kahve 30 Dk veya Yemek 1 Saat) -->
+  <!-- Aktif Mola Bilgi Bandı -->
   <div class="break-info-banner" id="myBreakInfoBanner">
     <div>
       <div style="font-size:1.05rem; font-weight:800;" id="myBreakBannerTitle">🍽️ Moladasınız</div>
@@ -260,7 +293,7 @@
     <div class="top-bar">
       <div class="lib-selector">
         <label><strong>📍 Şube:</strong></label>
-        <select id="libSelect" onchange="renderDesks()"></select>
+        <select id="libSelect" onchange="onLibraryChange()"></select>
       </div>
       <div class="badges">
         <div class="geo-pill" id="geoStatus">📍 Konum Kontrol Ediliyor...</div>
@@ -272,7 +305,7 @@
 
     <div class="progress-wrap">
       <div class="progress-label">
-        <span>Anlık Doluluk Oranı</span>
+        <span id="occupancyLabel">Anlık Doluluk Oranı (Tüm Katlar)</span>
         <span id="occupancyPercent">%0</span>
       </div>
       <div class="progress-bar">
@@ -283,29 +316,64 @@
 
   <!-- Öğrenci Görünümü -->
   <div class="dashboard-card" id="studentView">
-    <h2 style="margin:0 0 6px; font-size:1.25rem; font-weight:800;">Canlı Masa Yerleşim Planı</h2>
-    <p style="margin:0 0 18px; color:var(--muted); font-size:0.9rem;">Boş (yeşil) masalara tıklayarak rezerve edebilir, kendi masanıza tıklayarak <strong>30 dk kahve molası</strong>, <strong>1 saat yemek molası</strong> verebilir veya çıkış yapabilirsiniz.</p>
-    <div id="desksContainer" class="grid"></div>
+    <h2 style="margin:0 0 6px; font-size:1.25rem; font-weight:800;">Kat & Masa Yerleşim Planı</h2>
+    <p style="margin:0 0 16px; color:var(--muted); font-size:0.9rem;">Kütüphane içindeyken boş (yeşil) masalara tıklayarak rezerve edebilir, kendi masanıza tıklayarak <strong>30 dk kahve molası</strong>, <strong>1 saat yemek molası</strong> verebilir veya çıkış yapabilirsiniz.</p>
+    
+    <div class="floor-tabs" id="floorTabs"></div>
+    <div id="desksContainer"></div>
   </div>
 
   <!-- Yönetici Paneli -->
   <div class="dashboard-card admin-panel" id="adminView">
-    <h2 style="margin:0 0 6px; font-size:1.25rem; font-weight:800;">⚙️ Kütüphane Yönetim Paneli</h2>
-    <p style="margin:0 0 18px; color:var(--muted); font-size:0.9rem;">Yeni kütüphane şubesi ekleyebilir, seçili şubeyi silebilir veya masaları toplu sıfırlayabilirsiniz.</p>
-    
-    <div class="admin-row">
-      <input type="text" id="newLibName" placeholder="Yeni Şube Adı (Örn: Merkez Kütüphane)" />
-      <input type="number" id="newLibCount" placeholder="Masa Sayısı" value="12" min="1" max="100" style="width:130px;" />
-      <button class="btn-success" onclick="addLibrary()">+ Şube Ekle</button>
-      <button class="btn-dark-danger" onclick="deleteSelectedLibrary()">🗑️ Seçili Şubeyi Sil</button>
+    <h2 style="margin:0 0 6px; font-size:1.25rem; font-weight:800;">⚙️ Kütüphane & Kat Yönetim Paneli</h2>
+    <p style="margin:0 0 18px; color:var(--muted); font-size:0.9rem;">Şube konum kilidi ekleyebilir, katları yönetebilir veya masaları sıfırlayabilirsiniz.</p>
+
+    <!-- 1. Kütüphane 100m Konum Kilidi -->
+    <div class="admin-box">
+      <h3>📍 Uzaktan Rezervasyon Engeli (Şube Konum Kilidi)</h3>
+      <p style="margin:0 0 12px; font-size:0.84rem; color:var(--muted);" id="libGeoInfoText">Kütüphanenin içinde durup aşağıdaki butona basarsanız, kütüphaneye 100 metreden uzak olan hiç kimse evden masa seçemez.</p>
+      <div class="admin-row">
+        <button class="btn-success" onclick="saveLibraryCoordinates()">📌 Şube Konumunu Şu Anki Yerim Yap (100m Kilidi Aç)</button>
+        <button class="btn-secondary" onclick="clearLibraryCoordinates()">🔓 Konum Kilidini Kaldır</button>
+      </div>
     </div>
 
-    <hr style="border:none; border-top:1px solid #e2e8f0; margin:18px 0;">
+    <!-- 2. Kat Ekleme ve Kat Yönetimi -->
+    <div class="admin-box">
+      <h3>🏢 Seçili Şubeye Kat Ekle / Düzenle</h3>
+      <div class="admin-row" style="margin-bottom:12px;">
+        <input type="text" id="newFloorName" placeholder="Kat Adı (Örn: 1. Kat, 2. Kat - Sessiz Salon)" style="min-width:240px;" />
+        <input type="number" id="newFloorDeskCount" placeholder="Bu Kattaki Masa Sayısı" value="12" min="1" max="500" style="width:170px;" />
+        <button class="btn-primary" onclick="addFloorToSelectedLib()">+ Bu Şubeye Kat Ekle</button>
+      </div>
+      <div class="admin-row">
+        <label style="font-size:0.88rem; font-weight:700; color:var(--muted);">Mevcut Kat İşlemi:</label>
+        <select id="adminFloorSelect"></select>
+        <button class="btn-warning" onclick="resetSelectedFloorDesks()">🔄 Seçili Katın Masalarını Boşalt</button>
+        <button class="btn-dark-danger" onclick="deleteSelectedFloor()">🗑️ Seçili Katı Sil</button>
+      </div>
+    </div>
 
-    <div class="admin-row">
-      <button class="btn-danger" onclick="resetAllDesks()">🔄 Seçili Şubedeki Tüm Masaları Boşalt</button>
-      <button class="btn-primary" onclick="toggleGeoSim()">🧪 Test: 100m Konum Uyarısını Aç/Kapat</button>
-      <button class="btn-warning" onclick="fastForwardMyBreak()">⚡ Test: Molamı 5 Saniyeye İndir</button>
+    <!-- 3. Yeni Şube Ekleme / Şube Silme -->
+    <div class="admin-box">
+      <h3>🏛️ Yeni Şube Oluştur / Şube Sil</h3>
+      <div class="admin-row">
+        <input type="text" id="newLibName" placeholder="Yeni Şube Adı (Örn: Şehit Aybüke Kütüphanesi)" style="min-width:230px;" />
+        <input type="number" id="newLibFloorCount" placeholder="Kat Sayısı" value="4" min="1" max="15" style="width:130px;" />
+        <input type="number" id="newLibDeskPerFloor" placeholder="Kat Başı Masa" value="25" min="1" max="500" style="width:140px;" />
+        <button class="btn-success" onclick="addLibrary()">+ Şube Oluştur</button>
+        <button class="btn-dark-danger" onclick="deleteSelectedLibrary()">🗑️ Seçili Şubeyi Sil</button>
+      </div>
+    </div>
+
+    <!-- 4. Toplu Sıfırlama ve Test Araçları -->
+    <div class="admin-box" style="margin-bottom:0;">
+      <h3>🛠️ Hızlı Bakım & Test Kontrolleri</h3>
+      <div class="admin-row">
+        <button class="btn-danger" onclick="resetAllDesks()">🔄 Şubedeki TÜM Katların Masalarını Boşalt</button>
+        <button class="btn-primary" onclick="toggleGeoSim()">🧪 Test: 100m Konum Uyarısını Aç/Kapat</button>
+        <button class="btn-warning" onclick="fastForwardMyBreak()">⚡ Test: Molamı 5 Saniyeye İndir</button>
+      </div>
     </div>
   </div>
 </div>
@@ -338,7 +406,7 @@
 <div class="modal-overlay" id="qrModal" onclick="closeQrModal()">
   <div class="modal-box" onclick="event.stopPropagation()">
     <h3 style="margin:0 0 8px; font-weight:800;">📱 Kütüphane Giriş QR Kodu</h3>
-    <p style="margin:0 0 16px; color:var(--muted); font-size:0.88rem;">Öğrenciler bu kodu okutarak doğrudan canlı masa haritasına ulaşabilir.</p>
+    <p style="margin:0 0 16px; color:var(--muted); font-size:0.88rem;">Öğrenciler bu kodu okutarak doğrudan canlı kat & masa haritasına ulaşabilir.</p>
     <img id="qrImage" src="" alt="QR Kod" style="width:200px; height:200px; border-radius:12px; border:1px solid #e2e8f0; padding:8px;" />
     <div style="margin-top:18px;">
       <button class="btn-primary" style="width:100%;" onclick="closeQrModal()">Kapat</button>
@@ -358,7 +426,7 @@
   };
 
   firebase.initializeApp(firebaseConfig);
-  const db = firebase.database();
+  const fsDb = firebase.firestore();
 
   const ADMIN_PASS = "12876066028";
   const COFFEE_BREAK_MS = 30 * 60 * 1000;
@@ -366,7 +434,11 @@
   const GRACE_DURATION_MS = 2 * 60 * 1000;
   const MAX_DISTANCE_METERS = 100;
 
-  let librariesData = {};
+  let librariesMeta = {};
+  let currentLibData = null;
+  let activeLibId = null;
+  let unsubscribeCurrentLib = null;
+  let selectedFloorFilter = 'ALL';
   let myDesk = JSON.parse(localStorage.getItem('myDesk') || 'null');
   let adminUnlocked = false;
 
@@ -375,37 +447,75 @@
   let secondsLeft = 120;
   let isGeoSimActive = false;
 
-  db.ref('.info/connected').on('value', (snap) => {
+  function setConnStatus(ok, text) {
     const connEl = document.getElementById('connStatus');
-    if (snap.val() === true) {
-      connEl.innerHTML = '<span class="pulse-dot"></span> Canlı Bağlantı Aktif';
+    if (ok) {
+      connEl.innerHTML = `<span class="pulse-dot"></span> ${text || 'Canlı Bağlantı Aktif'}`;
       connEl.style.background = '#f0fdf4';
       connEl.style.color = '#15803d';
     } else {
-      connEl.innerHTML = '🔴 Bağlantı Bekleniyor...';
+      connEl.innerHTML = `🔴 ${text || 'Bağlantı Hatası'}`;
       connEl.style.background = '#fef2f2';
       connEl.style.color = '#991b1b';
     }
-  });
+  }
 
-  db.ref('libraries').on('value', (snapshot) => {
-    const data = snapshot.val();
-    if (!data) {
-      const defaultDesks = {};
+  // Tüm şube listesini Firestore'dan canlı dinle
+  fsDb.collection('libraries').onSnapshot((snapshot) => {
+    setConnStatus(true, 'Canlı Bağlantı Aktif');
+
+    if (snapshot.empty) {
+      const floor1Desks = {};
       for (let i = 1; i <= 12; i++) {
-        defaultDesks['masa_' + i] = { name: 'Masa ' + i, status: 'free', user: '', breakUntil: null, breakType: '' };
+        floor1Desks['masa_' + i] = { name: 'Masa ' + i, status: 'free', user: '', breakUntil: null, breakType: '' };
       }
-      db.ref('libraries/merkez').set({
-        name: 'Merkez Kütüphane (Zemin Kat)',
-        desks: defaultDesks
+      fsDb.collection('libraries').doc('merkez').set({
+        name: 'Merkez Kütüphane',
+        floors: {
+          kat_1: { name: '1. Kat', order: 1, desks: floor1Desks }
+        }
       });
       return;
     }
 
-    librariesData = data;
+    librariesMeta = {};
+    snapshot.forEach((doc) => {
+      librariesMeta[doc.id] = { name: doc.data().name || doc.id };
+    });
+
     updateLibDropdown();
-    renderDesks();
+    const select = document.getElementById('libSelect');
+    if (select.value && select.value !== activeLibId) {
+      subscribeToLibrary(select.value);
+    }
+  }, (err) => {
+    console.error('Firestore bağlantı hatası:', err);
+    setConnStatus(false, 'Firestore İzni / Bağlantı Bekleniyor');
   });
+
+  // Sadece seçili tek şubeyi dinle
+  function subscribeToLibrary(libId) {
+    if (!libId) return;
+    if (unsubscribeCurrentLib) {
+      unsubscribeCurrentLib();
+    }
+    activeLibId = libId;
+    unsubscribeCurrentLib = fsDb.collection('libraries').doc(libId).onSnapshot((doc) => {
+      if (!doc.exists) return;
+      currentLibData = doc.data();
+      updateAdminFloorDropdown();
+      updateLibGeoStatusText();
+      renderDesks();
+    });
+  }
+
+  function getNormalizedFloors(lib) {
+    if (!lib) return {};
+    if (lib.floors && Object.keys(lib.floors).length > 0) {
+      return lib.floors;
+    }
+    return {};
+  }
 
   initGeoTracking();
 
@@ -423,9 +533,12 @@
           lng: pos.coords.longitude
         };
 
-        if (myDesk && myDesk.anchorLat && myDesk.anchorLng && !isGeoSimActive) {
+        const targetLat = (myDesk && myDesk.anchorLat) || (currentLibData && currentLibData.lat);
+        const targetLng = (myDesk && myDesk.anchorLng) || (currentLibData && currentLibData.lng);
+
+        if (targetLat && targetLng && !isGeoSimActive) {
           const dist = Math.round(calculateDistanceMeters(
-            myDesk.anchorLat, myDesk.anchorLng,
+            targetLat, targetLng,
             currentCoords.lat, currentCoords.lng
           ));
 
@@ -433,7 +546,7 @@
             geoEl.textContent = `⚠️ Kütüphane Dışı (${dist}m)`;
             geoEl.style.background = '#fef2f2';
             geoEl.style.color = '#991b1b';
-            startGeoCountdown();
+            if (myDesk) startGeoCountdown();
           } else {
             geoEl.textContent = `📍 Kütüphane İçi (${dist}m)`;
             geoEl.style.background = '#eff6ff';
@@ -482,12 +595,12 @@
       if (secondsLeft <= 0) {
         stopGeoCountdown();
         if (myDesk) {
-          const { libId, deskId } = myDesk;
-          db.ref(`libraries/${libId}/desks/${deskId}`).update({
-            status: 'free',
-            user: '',
-            breakUntil: null,
-            breakType: ''
+          const { libId, floorId, deskId } = myDesk;
+          fsDb.collection('libraries').doc(libId).update({
+            [`floors.${floorId}.desks.${deskId}.status`]: 'free',
+            [`floors.${floorId}.desks.${deskId}.user`]: '',
+            [`floors.${floorId}.desks.${deskId}.breakUntil`]: null,
+            [`floors.${floorId}.desks.${deskId}.breakType`]: ''
           });
           localStorage.removeItem('myDesk');
           myDesk = null;
@@ -514,10 +627,9 @@
   }
 
   setInterval(() => {
+    if (!currentLibData) return;
     checkBreakTimers();
-    if (Object.keys(librariesData).length > 0) {
-      renderDesks();
-    }
+    renderDesks();
   }, 1000);
 
   function checkBreakTimers() {
@@ -527,21 +639,22 @@
     let myActiveBreakFound = false;
     let myOverdueFound = false;
 
-    Object.keys(librariesData).forEach((libId) => {
-      const desks = librariesData[libId]?.desks || {};
+    const floors = getNormalizedFloors(currentLibData);
+    Object.keys(floors).forEach((fId) => {
+      const desks = floors[fId]?.desks || {};
       Object.keys(desks).forEach((dKey) => {
         const desk = desks[dKey];
         if (desk.status === 'break' && desk.breakUntil) {
           const remainingMs = desk.breakUntil - now;
-          const isMine = myDesk && myDesk.libId === libId && myDesk.deskId === dKey;
+          const isMine = myDesk && myDesk.libId === activeLibId && myDesk.floorId === fId && myDesk.deskId === dKey;
           const label = desk.breakType === 'coffee' ? '☕ Kahve Molası (30 Dk)' : '🍽️ Yemek Molası (1 Saat)';
 
           if (remainingMs <= -GRACE_DURATION_MS) {
-            db.ref(`libraries/${libId}/desks/${dKey}`).update({
-              status: 'free',
-              user: '',
-              breakUntil: null,
-              breakType: ''
+            fsDb.collection('libraries').doc(activeLibId).update({
+              [`floors.${fId}.desks.${dKey}.status`]: 'free',
+              [`floors.${fId}.desks.${dKey}.user`]: '',
+              [`floors.${fId}.desks.${dKey}.breakUntil`]: null,
+              [`floors.${fId}.desks.${dKey}.breakType`]: ''
             });
             if (isMine) {
               stopGeoCountdown();
@@ -580,70 +693,176 @@
     const select = document.getElementById('libSelect');
     const currentVal = select.value;
     select.innerHTML = '';
-    Object.keys(librariesData).forEach((key) => {
+    Object.keys(librariesMeta).forEach((key) => {
       const opt = document.createElement('option');
       opt.value = key;
-      opt.textContent = librariesData[key].name;
+      opt.textContent = librariesMeta[key].name;
       select.appendChild(opt);
     });
-    if (currentVal && librariesData[currentVal]) {
+    if (currentVal && librariesMeta[currentVal]) {
       select.value = currentVal;
+    } else if (myDesk && librariesMeta[myDesk.libId]) {
+      select.value = myDesk.libId;
     }
   }
 
-  function renderDesks() {
+  function updateAdminFloorDropdown() {
+    const floorSelect = document.getElementById('adminFloorSelect');
+    if (!floorSelect || !currentLibData) return;
+    const currentVal = floorSelect.value;
+    floorSelect.innerHTML = '';
+
+    const floors = getNormalizedFloors(currentLibData);
+    const sortedFloorIds = Object.keys(floors).sort((a, b) => (floors[a].order || 0) - (floors[b].order || 0));
+
+    sortedFloorIds.forEach((fId) => {
+      const deskCount = floors[fId].desks ? Object.keys(floors[fId].desks).length : 0;
+      const opt = document.createElement('option');
+      opt.value = fId;
+      opt.textContent = `${floors[fId].name} (${deskCount} Masa)`;
+      floorSelect.appendChild(opt);
+    });
+
+    if (currentVal && floors[currentVal]) {
+      floorSelect.value = currentVal;
+    }
+  }
+
+  function updateLibGeoStatusText() {
+    const el = document.getElementById('libGeoInfoText');
+    if (!el || !currentLibData) return;
+    if (currentLibData.lat && currentLibData.lng) {
+      el.innerHTML = `✅ <strong>Konum Kilidi Aktif:</strong> Bu şubede yalnızca kütüphaneye 100m mesafe içindeki öğrenciler masa seçebilir.`;
+      el.style.color = '#065f46';
+    } else {
+      el.innerHTML = `⚠️ <strong>Konum Kilidi Kapalı:</strong> Kütüphanenin içinde durup aşağıdaki butona basarsanız, 100m dışındaki hiç kimse uzaktan masa seçemez.`;
+      el.style.color = '#64748b';
+    }
+  }
+
+  function onLibraryChange() {
+    selectedFloorFilter = 'ALL';
     const libId = document.getElementById('libSelect').value;
-    const lib = librariesData[libId];
-    if (!lib || !lib.desks) return;
+    subscribeToLibrary(libId);
+  }
+
+  function selectFloorFilter(floorId) {
+    selectedFloorFilter = floorId;
+    renderDesks();
+  }
+
+  function renderDesks() {
+    if (!currentLibData) return;
+    const libId = activeLibId;
+
+    const floors = getNormalizedFloors(currentLibData);
+    const sortedFloorIds = Object.keys(floors).sort((a, b) => (floors[a].order || 0) - (floors[b].order || 0));
+
+    if (selectedFloorFilter !== 'ALL' && !floors[selectedFloorFilter]) {
+      selectedFloorFilter = 'ALL';
+    }
+
+    const tabsContainer = document.getElementById('floorTabs');
+    tabsContainer.innerHTML = '';
+
+    const allTab = document.createElement('button');
+    allTab.className = `floor-tab ${selectedFloorFilter === 'ALL' ? 'active' : ''}`;
+    allTab.textContent = `🏢 Tüm Katlar (${sortedFloorIds.length})`;
+    allTab.onclick = () => selectFloorFilter('ALL');
+    tabsContainer.appendChild(allTab);
+
+    sortedFloorIds.forEach((fId) => {
+      const floor = floors[fId];
+      const fDesks = floor.desks ? Object.values(floor.desks) : [];
+      const fFree = fDesks.filter(d => d.status === 'free').length;
+      const tab = document.createElement('button');
+      tab.className = `floor-tab ${selectedFloorFilter === fId ? 'active' : ''}`;
+      tab.textContent = `${floor.name} (${fFree}/${fDesks.length} Boş)`;
+      tab.onclick = () => selectFloorFilter(fId);
+      tabsContainer.appendChild(tab);
+    });
 
     const container = document.getElementById('desksContainer');
     container.innerHTML = '';
 
-    const deskKeys = Object.keys(lib.desks).sort((a, b) => {
-      const numA = parseInt(a.replace('masa_', '')) || 0;
-      const numB = parseInt(b.replace('masa_', '')) || 0;
-      return numA - numB;
-    });
+    if (sortedFloorIds.length === 0) {
+      container.innerHTML = '<p style="color:var(--muted); text-align:center; padding:24px;">Bu şubede henüz kat tanımlanmamış.</p>';
+      return;
+    }
 
-    let total = deskKeys.length;
+    const floorsToRender = selectedFloorFilter === 'ALL' ? sortedFloorIds : [selectedFloorFilter];
+
+    let total = 0;
     let freeCount = 0;
     let busyCount = 0;
     let breakCount = 0;
 
-    deskKeys.forEach((dKey) => {
-      const desk = lib.desks[dKey];
-      const isMine = myDesk && myDesk.libId === libId && myDesk.deskId === dKey;
+    floorsToRender.forEach((fId) => {
+      const floor = floors[fId];
+      const desksObj = floor.desks || {};
+      const deskKeys = Object.keys(desksObj).sort((a, b) => {
+        const numA = parseInt(a.replace('masa_', '')) || 0;
+        const numB = parseInt(b.replace('masa_', '')) || 0;
+        return numA - numB;
+      });
 
-      if (desk.status === 'free') freeCount++;
-      else if (desk.status === 'busy') busyCount++;
-      else if (desk.status === 'break') breakCount++;
+      let floorFree = 0;
+      deskKeys.forEach((dKey) => {
+        const st = desksObj[dKey].status;
+        total++;
+        if (st === 'free') { freeCount++; floorFree++; }
+        else if (st === 'busy') busyCount++;
+        else if (st === 'break') breakCount++;
+      });
 
-      const card = document.createElement('div');
-      card.className = `desk ${desk.status} ${isMine ? 'mine' : ''}`;
-      card.onclick = () => handleDeskClick(libId, dKey, desk);
+      const section = document.createElement('div');
+      section.className = 'floor-section';
 
-      let icon = '🟢';
-      let statusText = 'Boş • Rezerve Et';
-      let subText = isMine ? 'Sizin Masanız' : 'Kullanıma Uygun';
-
-      if (desk.status === 'busy') {
-        icon = isMine ? '🔵' : '🔴';
-        statusText = isMine ? 'Sizin Masanız' : (desk.user || 'Dolu');
-        subText = isMine ? 'İşlem için tıklayın' : 'Meşgul';
-      } else if (desk.status === 'break') {
-        icon = desk.breakType === 'coffee' ? '☕' : '🍽️';
-        const rem = desk.breakUntil ? formatMs(desk.breakUntil - Date.now()) : '';
-        statusText = `${desk.breakType === 'coffee' ? 'Kahve' : 'Yemek'} (${rem})`;
-        subText = isMine ? 'Mola • Dönüş için tıkla' : (desk.user || 'Molada');
-      }
-
-      card.innerHTML = `
-        <div class="desk-icon">${icon}</div>
-        <div class="desk-name">${desk.name}</div>
-        <div class="desk-sub">${subText}</div>
-        <div class="desk-status">${statusText}</div>
+      const header = document.createElement('div');
+      header.className = 'floor-header';
+      header.innerHTML = `
+        <h3>🏢 ${floor.name}</h3>
+        <span class="floor-badge">${floorFree} Boş / ${deskKeys.length} Toplam Masa</span>
       `;
-      container.appendChild(card);
+      section.appendChild(header);
+
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+
+      deskKeys.forEach((dKey) => {
+        const desk = desksObj[dKey];
+        const isMine = myDesk && myDesk.libId === libId && myDesk.floorId === fId && myDesk.deskId === dKey;
+
+        const card = document.createElement('div');
+        card.className = `desk ${desk.status} ${isMine ? 'mine' : ''}`;
+        card.onclick = () => handleDeskClick(libId, fId, floor.name, dKey, desk);
+
+        let icon = '🟢';
+        let statusText = 'Boş • Rezerve Et';
+        let subText = isMine ? `${floor.name} • Sizin` : floor.name;
+
+        if (desk.status === 'busy') {
+          icon = isMine ? '🔵' : '🔴';
+          statusText = isMine ? 'Sizin Masanız' : (desk.user || 'Dolu');
+          subText = isMine ? `${floor.name} • İşlem için tıkla` : `${floor.name} • Meşgul`;
+        } else if (desk.status === 'break') {
+          icon = desk.breakType === 'coffee' ? '☕' : '🍽️';
+          const rem = desk.breakUntil ? formatMs(desk.breakUntil - Date.now()) : '';
+          statusText = `${desk.breakType === 'coffee' ? 'Kahve' : 'Yemek'} (${rem})`;
+          subText = isMine ? `${floor.name} • Dönüş için tıkla` : `${floor.name} • ${desk.user || 'Molada'}`;
+        }
+
+        card.innerHTML = `
+          <div class="desk-icon">${icon}</div>
+          <div class="desk-name">${desk.name}</div>
+          <div class="desk-sub">${subText}</div>
+          <div class="desk-status">${statusText}</div>
+        `;
+        grid.appendChild(card);
+      });
+
+      section.appendChild(grid);
+      container.appendChild(section);
     });
 
     document.getElementById('statsBar').innerHTML = `
@@ -655,20 +874,22 @@
 
     const occupied = busyCount + breakCount;
     const rate = total > 0 ? Math.round((occupied / total) * 100) : 0;
+    const scopeLabel = selectedFloorFilter === 'ALL' ? 'Tüm Katlar' : floors[selectedFloorFilter]?.name;
+    document.getElementById('occupancyLabel').textContent = `Anlık Doluluk Oranı (${scopeLabel})`;
     document.getElementById('occupancyPercent').textContent = `%${rate}`;
     document.getElementById('progressFill').style.width = `${rate}%`;
   }
 
-  function handleDeskClick(libId, deskId, desk) {
-    const isMine = myDesk && myDesk.libId === libId && myDesk.deskId === deskId;
+  function handleDeskClick(libId, floorId, floorName, deskId, desk) {
+    const isMine = myDesk && myDesk.libId === libId && myDesk.floorId === floorId && myDesk.deskId === deskId;
 
     if (isMine) {
-      openMyDeskModal(libId, deskId, desk);
+      openMyDeskModal(libId, floorId, floorName, deskId, desk);
       return;
     }
 
     if (desk.status !== 'free') {
-      alert(`❌ ${desk.name} şu anda başka bir öğrenci tarafından kullanılıyor.`);
+      alert(`❌ ${floorName} - ${desk.name} şu anda başka bir öğrenci tarafından kullanılıyor.`);
       return;
     }
 
@@ -677,34 +898,70 @@
       return;
     }
 
-    const userName = prompt(`${desk.name} rezervasyonu için Adınızı ve Soyadınızı girin:`);
+    // Uzaktan (evden/kafeden) masa seçmeyi engelleme kontrolü
+    if (currentLibData && currentLibData.lat && currentLibData.lng) {
+      if (!currentCoords) {
+        alert('📍 Bu kütüphanede masa seçebilmek için tarayıcınızdan Konum (GPS) izni vermelisiniz.');
+        return;
+      }
+      const dist = Math.round(calculateDistanceMeters(
+        currentLibData.lat, currentLibData.lng,
+        currentCoords.lat, currentCoords.lng
+      ));
+      if (dist > MAX_DISTANCE_METERS) {
+        alert(`🚫 Kütüphane dışından (${dist}m uzaktan) masa rezerve edemezsiniz! Lütfen kütüphaneye geldikten sonra tekrar deneyin.`);
+        return;
+      }
+    }
+
+    const userName = prompt(`${floorName} • ${desk.name} rezervasyonu için Adınızı ve Soyadınızı girin:`);
     if (!userName || !userName.trim()) return;
 
     const cleanName = userName.trim();
-    db.ref(`libraries/${libId}/desks/${deskId}`).update({
-      status: 'busy',
-      user: cleanName,
-      breakUntil: null,
-      breakType: ''
-    });
+    const libDocRef = fsDb.collection('libraries').doc(libId);
 
-    myDesk = {
-      libId,
-      deskId,
-      user: cleanName,
-      anchorLat: currentCoords ? currentCoords.lat : null,
-      anchorLng: currentCoords ? currentCoords.lng : null
-    };
-    localStorage.setItem('myDesk', JSON.stringify(myDesk));
+    // Firestore Transaction ile 500+ öğrencide çakışmasız masa rezervasyonu
+    fsDb.runTransaction((transaction) => {
+      return transaction.get(libDocRef).then((doc) => {
+        if (!doc.exists) throw "Şube bulunamadı!";
+        const currentDesk = doc.data()?.floors?.[floorId]?.desks?.[deskId];
+        if (!currentDesk || currentDesk.status !== 'free') {
+          throw "OCCUPIED";
+        }
+        transaction.update(libDocRef, {
+          [`floors.${floorId}.desks.${deskId}.status`]: 'busy',
+          [`floors.${floorId}.desks.${deskId}.user`]: cleanName,
+          [`floors.${floorId}.desks.${deskId}.breakUntil`]: null,
+          [`floors.${floorId}.desks.${deskId}.breakType`]: ''
+        });
+      });
+    }).then(() => {
+      myDesk = {
+        libId,
+        floorId,
+        floorName,
+        deskId,
+        user: cleanName,
+        anchorLat: (currentLibData && currentLibData.lat) || (currentCoords ? currentCoords.lat : null),
+        anchorLng: (currentLibData && currentLibData.lng) || (currentCoords ? currentCoords.lng : null)
+      };
+      localStorage.setItem('myDesk', JSON.stringify(myDesk));
+    }).catch((err) => {
+      if (err === "OCCUPIED") {
+        alert('⚠️ Bu masa az önce başka bir öğrenci tarafından seçildi. Lütfen yeşil bir masa seçin.');
+      } else {
+        alert('⚠️ Rezervasyon sırasında bir hata oluştu, lütfen tekrar deneyin.');
+      }
+    });
   }
 
-  function openMyDeskModal(libId, deskId, desk) {
+  function openMyDeskModal(libId, floorId, floorName, deskId, desk) {
     const modal = document.getElementById('myDeskModal');
     const title = document.getElementById('myDeskModalTitle');
     const desc = document.getElementById('myDeskModalDesc');
     const btns = document.getElementById('myDeskModalButtons');
 
-    title.textContent = `${desk.name} (${desk.user})`;
+    title.textContent = `${floorName} • ${desk.name} (${desk.user})`;
     btns.innerHTML = '';
 
     if (desk.status === 'break') {
@@ -717,8 +974,8 @@
     } else {
       desc.textContent = 'Masanızı korumaya alarak mola verebilir veya kütüphaneden çıkış yapabilirsiniz:';
       btns.innerHTML = `
-        <button class="btn-coffee" onclick="startBreak('${libId}', '${deskId}', 'coffee'); closeMyDeskModal();">☕ 30 Dakika Kahve Molası Ver</button>
-        <button class="btn-warning" onclick="startBreak('${libId}', '${deskId}', 'meal'); closeMyDeskModal();">🍽️ 1 Saat Yemek Molası Ver</button>
+        <button class="btn-coffee" onclick="startBreak('${libId}', '${floorId}', '${deskId}', 'coffee'); closeMyDeskModal();">☕ 30 Dakika Kahve Molası Ver</button>
+        <button class="btn-warning" onclick="startBreak('${libId}', '${floorId}', '${deskId}', 'meal'); closeMyDeskModal();">🍽️ 1 Saat Yemek Molası Ver</button>
         <button class="btn-danger" onclick="leaveMyDeskNow(); closeMyDeskModal();">🚪 Masadan Çıkış Yap (Boşalt)</button>
         <button class="btn-secondary" onclick="closeMyDeskModal()">Vazgeç</button>
       `;
@@ -731,31 +988,31 @@
     document.getElementById('myDeskModal').style.display = 'none';
   }
 
-  function startBreak(libId, deskId, type) {
+  function startBreak(libId, floorId, deskId, type) {
     const duration = type === 'coffee' ? COFFEE_BREAK_MS : MEAL_BREAK_MS;
-    db.ref(`libraries/${libId}/desks/${deskId}`).update({
-      status: 'break',
-      breakUntil: Date.now() + duration,
-      breakType: type
+    fsDb.collection('libraries').doc(libId).update({
+      [`floors.${floorId}.desks.${deskId}.status`]: 'break',
+      [`floors.${floorId}.desks.${deskId}.breakUntil`]: Date.now() + duration,
+      [`floors.${floorId}.desks.${deskId}.breakType`]: type
     });
   }
 
   function endMyBreak() {
     if (!myDesk) return;
-    db.ref(`libraries/${myDesk.libId}/desks/${myDesk.deskId}`).update({
-      status: 'busy',
-      breakUntil: null,
-      breakType: ''
+    fsDb.collection('libraries').doc(myDesk.libId).update({
+      [`floors.${myDesk.floorId}.desks.${myDesk.deskId}.status`]: 'busy',
+      [`floors.${myDesk.floorId}.desks.${myDesk.deskId}.breakUntil`]: null,
+      [`floors.${myDesk.floorId}.desks.${myDesk.deskId}.breakType`]: ''
     });
   }
 
   function leaveMyDeskNow() {
     if (!myDesk) return;
-    db.ref(`libraries/${myDesk.libId}/desks/${myDesk.deskId}`).update({
-      status: 'free',
-      user: '',
-      breakUntil: null,
-      breakType: ''
+    fsDb.collection('libraries').doc(myDesk.libId).update({
+      [`floors.${myDesk.floorId}.desks.${myDesk.deskId}.status`]: 'free',
+      [`floors.${myDesk.floorId}.desks.${myDesk.deskId}.user`]: '',
+      [`floors.${myDesk.floorId}.desks.${myDesk.deskId}.breakUntil`]: null,
+      [`floors.${myDesk.floorId}.desks.${myDesk.deskId}.breakType`]: ''
     });
     stopGeoCountdown();
     localStorage.removeItem('myDesk');
@@ -765,6 +1022,10 @@
   function switchView(view) {
     document.getElementById('studentView').style.display = view === 'student' ? 'block' : 'none';
     document.getElementById('adminView').style.display = view === 'admin' ? 'block' : 'none';
+    if (view === 'admin') {
+      updateAdminFloorDropdown();
+      updateLibGeoStatusText();
+    }
   }
 
   function openAdmin() {
@@ -793,71 +1054,197 @@
     }
   }
 
+  function saveLibraryCoordinates() {
+    if (!currentCoords) {
+      alert('⚠️ Şu an konumunuz alınamıyor. Tarayıcıdan konum izni verdiğinizden emin olun.');
+      return;
+    }
+    fsDb.collection('libraries').doc(activeLibId).update({
+      lat: currentCoords.lat,
+      lng: currentCoords.lng
+    }).then(() => {
+      alert('✅ Bu şubenin konumu kaydedildi! Artık kütüphaneye 100 metreden uzak olan hiç kimse uzaktan masa seçemez.');
+    });
+  }
+
+  function clearLibraryCoordinates() {
+    fsDb.collection('libraries').doc(activeLibId).update({
+      lat: null,
+      lng: null
+    }).then(() => {
+      alert('🔓 Bu şube için giriş konum kilidi kaldırıldı.');
+    });
+  }
+
+  function addFloorToSelectedLib() {
+    if (!currentLibData) return;
+
+    const floorName = document.getElementById('newFloorName').value.trim();
+    const deskCount = parseInt(document.getElementById('newFloorDeskCount').value) || 10;
+
+    if (!floorName) {
+      alert('Lütfen kat adını girin (Örn: 3. Kat veya Zemin Kat).');
+      return;
+    }
+
+    const existingFloors = getNormalizedFloors(currentLibData);
+    const nextOrder = Object.keys(existingFloors).length + 1;
+    const floorId = 'kat_' + Date.now();
+
+    const desks = {};
+    for (let i = 1; i <= deskCount; i++) {
+      desks['masa_' + i] = { name: 'Masa ' + i, status: 'free', user: '', breakUntil: null, breakType: '' };
+    }
+
+    fsDb.collection('libraries').doc(activeLibId).update({
+      [`floors.${floorId}`]: {
+        name: floorName,
+        order: nextOrder,
+        desks
+      }
+    }).then(() => {
+      document.getElementById('newFloorName').value = '';
+      alert(`✅ "${floorName}" katı ${deskCount} masa ile eklendi.`);
+    });
+  }
+
+  function resetSelectedFloorDesks() {
+    const floorId = document.getElementById('adminFloorSelect').value;
+    const floors = getNormalizedFloors(currentLibData);
+    const floor = floors[floorId];
+    if (!floor || !floor.desks) return;
+
+    if (!confirm(`"${floor.name}" katındaki tüm masalar boşaltılsın mı?`)) return;
+
+    const updates = {};
+    Object.keys(floor.desks).forEach((dKey) => {
+      updates[`floors.${floorId}.desks.${dKey}.status`] = 'free';
+      updates[`floors.${floorId}.desks.${dKey}.user`] = '';
+      updates[`floors.${floorId}.desks.${dKey}.breakUntil`] = null;
+      updates[`floors.${floorId}.desks.${dKey}.breakType`] = '';
+    });
+
+    fsDb.collection('libraries').doc(activeLibId).update(updates).then(() => {
+      if (myDesk && myDesk.libId === activeLibId && myDesk.floorId === floorId) {
+        stopGeoCountdown();
+        localStorage.removeItem('myDesk');
+        myDesk = null;
+      }
+      alert(`✅ "${floor.name}" katındaki tüm masalar sıfırlandı.`);
+    });
+  }
+
+  function deleteSelectedFloor() {
+    const floorId = document.getElementById('adminFloorSelect').value;
+    const floors = getNormalizedFloors(currentLibData);
+    const floorKeys = Object.keys(floors);
+
+    if (floorKeys.length <= 1) {
+      alert('⚠️ Şubede en az 1 kat bulunmalıdır; tek kalan kat silinemez.');
+      return;
+    }
+
+    const floor = floors[floorId];
+    if (!floor) return;
+
+    if (!confirm(`⚠️ "${floor.name}" katını ve içindeki tüm masaları silmek istediğinize emin misiniz?`)) return;
+
+    fsDb.collection('libraries').doc(activeLibId).update({
+      [`floors.${floorId}`]: firebase.firestore.FieldValue.delete()
+    }).then(() => {
+      if (myDesk && myDesk.libId === activeLibId && myDesk.floorId === floorId) {
+        stopGeoCountdown();
+        localStorage.removeItem('myDesk');
+        myDesk = null;
+      }
+      selectedFloorFilter = 'ALL';
+      alert(`🗑️ "${floor.name}" katı silindi.`);
+    });
+  }
+
   function addLibrary() {
     const name = document.getElementById('newLibName').value.trim();
-    const count = parseInt(document.getElementById('newLibCount').value) || 12;
+    const floorCount = Math.max(1, parseInt(document.getElementById('newLibFloorCount').value) || 1);
+    const deskPerFloor = Math.max(1, parseInt(document.getElementById('newLibDeskPerFloor').value) || 10);
+
     if (!name) {
       alert('Lütfen şube adını girin.');
       return;
     }
 
     const id = 'sube_' + Date.now();
-    const desks = {};
-    for (let i = 1; i <= count; i++) {
-      desks['masa_' + i] = { name: 'Masa ' + i, status: 'free', user: '', breakUntil: null, breakType: '' };
+    const floors = {};
+
+    for (let f = 1; f <= floorCount; f++) {
+      const desks = {};
+      for (let m = 1; m <= deskPerFloor; m++) {
+        desks['masa_' + m] = { name: 'Masa ' + m, status: 'free', user: '', breakUntil: null, breakType: '' };
+      }
+      floors['kat_' + f] = {
+        name: `${f}. Kat`,
+        order: f,
+        desks
+      };
     }
 
-    db.ref('libraries/' + id).set({ name, desks }).then(() => {
+    fsDb.collection('libraries').doc(id).set({ name, floors }).then(() => {
       document.getElementById('newLibName').value = '';
-      alert(`✅ "${name}" şubesi ${count} masa ile eklendi.`);
+      document.getElementById('libSelect').value = id;
+      subscribeToLibrary(id);
+      alert(`✅ "${name}" şubesi ${floorCount} kat ve toplam ${floorCount * deskPerFloor} masa ile oluşturuldu.`);
     });
   }
 
   function deleteSelectedLibrary() {
-    const libKeys = Object.keys(librariesData);
+    const libKeys = Object.keys(librariesMeta);
     if (libKeys.length <= 1) {
       alert('⚠️ Sistemde en az 1 şube bulunmalıdır; tek kalan şube silinemez.');
       return;
     }
 
-    const libId = document.getElementById('libSelect').value;
-    const lib = librariesData[libId];
-    if (!lib) return;
+    if (!currentLibData) return;
 
-    if (!confirm(`⚠️ "${lib.name}" şubesini ve içindeki tüm masaları kalıcı olarak silmek istediğinize emin misiniz?`)) return;
+    if (!confirm(`⚠️ "${currentLibData.name}" şubesini ve tüm katlarını kalıcı olarak silmek istediğinize emin misiniz?`)) return;
 
-    db.ref('libraries/' + libId).remove().then(() => {
-      if (myDesk && myDesk.libId === libId) {
+    const deletedId = activeLibId;
+    fsDb.collection('libraries').doc(deletedId).delete().then(() => {
+      if (myDesk && myDesk.libId === deletedId) {
         stopGeoCountdown();
         localStorage.removeItem('myDesk');
         myDesk = null;
       }
-      alert(`🗑️ "${lib.name}" şubesi silindi.`);
+      selectedFloorFilter = 'ALL';
+      const remainingId = Object.keys(librariesMeta).find(k => k !== deletedId);
+      if (remainingId) subscribeToLibrary(remainingId);
+      alert(`🗑️ Şube silindi.`);
     });
   }
 
   function resetAllDesks() {
-    const libId = document.getElementById('libSelect').value;
-    const lib = librariesData[libId];
-    if (!lib || !lib.desks) return;
+    if (!currentLibData) return;
 
-    if (!confirm(`"${lib.name}" şubesindeki tüm masalar sıfırlanıp boşaltılsın mı?`)) return;
+    if (!confirm(`"${currentLibData.name}" şubesindeki TÜM katların masaları sıfırlanıp boşaltılsın mı?`)) return;
 
+    const floors = getNormalizedFloors(currentLibData);
     const updates = {};
-    Object.keys(lib.desks).forEach((dKey) => {
-      updates[`libraries/${libId}/desks/${dKey}/status`] = 'free';
-      updates[`libraries/${libId}/desks/${dKey}/user`] = '';
-      updates[`libraries/${libId}/desks/${dKey}/breakUntil`] = null;
-      updates[`libraries/${libId}/desks/${dKey}/breakType`] = '';
+
+    Object.keys(floors).forEach((fId) => {
+      const desks = floors[fId].desks || {};
+      Object.keys(desks).forEach((dKey) => {
+        updates[`floors.${fId}.desks.${dKey}.status`] = 'free';
+        updates[`floors.${fId}.desks.${dKey}.user`] = '';
+        updates[`floors.${fId}.desks.${dKey}.breakUntil`] = null;
+        updates[`floors.${fId}.desks.${dKey}.breakType`] = '';
+      });
     });
 
-    db.ref().update(updates).then(() => {
-      if (myDesk && myDesk.libId === libId) {
+    fsDb.collection('libraries').doc(activeLibId).update(updates).then(() => {
+      if (myDesk && myDesk.libId === activeLibId) {
         stopGeoCountdown();
         localStorage.removeItem('myDesk');
         myDesk = null;
       }
-      alert('✅ Tüm masalar sıfırlandı.');
+      alert('✅ Şubedeki tüm katların masaları sıfırlandı.');
     });
   }
 
@@ -885,13 +1272,14 @@
       alert('Önce bir masa rezerve edip kahve veya yemek molası başlatmalısınız.');
       return;
     }
-    const desk = librariesData[myDesk.libId]?.desks?.[myDesk.deskId];
+    const floors = getNormalizedFloors(currentLibData);
+    const desk = floors[myDesk.floorId]?.desks?.[myDesk.deskId];
     if (!desk || desk.status !== 'break') {
       alert('Şu anda aktif bir molanız bulunmuyor.');
       return;
     }
-    db.ref(`libraries/${myDesk.libId}/desks/${myDesk.deskId}`).update({
-      breakUntil: Date.now() + 5000
+    fsDb.collection('libraries').doc(myDesk.libId).update({
+      [`floors.${myDesk.floorId}.desks.${myDesk.deskId}.breakUntil`]: Date.now() + 5000
     });
     alert('⚡ Mola süreniz test amacıyla 5 saniyeye indirildi.');
   }
