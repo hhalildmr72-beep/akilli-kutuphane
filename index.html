@@ -148,13 +148,16 @@
     }
     select:focus, input:focus { border-color: var(--primary); background: white; }
 
-    .badges { display: flex; gap: 10px; flex-wrap: wrap; }
-    .live-pill, .geo-pill {
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .live-pill, .geo-pill, .user-pill {
       display: inline-flex; align-items: center; gap: 8px;
-      padding: 7px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 600;
+      padding: 7px 14px; border-radius: 999px; font-size: 0.83rem; font-weight: 600;
     }
     .live-pill { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; }
     .geo-pill { background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; cursor: pointer; }
+    .user-pill { background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a; cursor: pointer; }
+    .user-pill:hover { background: #e2e8f0; }
+
     .pulse-dot {
       width: 9px; height: 9px; background: #22c55e; border-radius: 50%;
       animation: pulse 1.8s infinite;
@@ -238,12 +241,36 @@
     .desk.reserved .desk-status { background: #dbeafe; color: #1e40af; }
 
     .admin-panel { display: none; }
+    .admin-header-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      padding-bottom: 16px; border-bottom: 1px solid #e2e8f0; margin-bottom: 20px;
+    }
+    .admin-tabs {
+      display: flex; gap: 8px; flex-wrap: wrap; background: #f1f5f9; padding: 6px; border-radius: 14px;
+      margin-bottom: 20px;
+    }
+    .admin-tab-btn {
+      flex: 1; min-width: 140px; border: none; background: transparent; color: #475569;
+      padding: 10px 14px; border-radius: 10px; font-weight: 700; font-size: 0.88rem;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .admin-tab-btn.active {
+      background: white; color: var(--primary); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    .admin-tab-content { display: none; }
+    .admin-tab-content.active { display: block; }
+
+    .admin-grid-2 {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;
+    }
     .admin-box {
       background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px;
-      padding: 18px; margin-bottom: 18px;
+      padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
     }
-    .admin-box h3 { margin: 0 0 12px; font-size: 1.02rem; font-weight: 800; color: #0f172a; }
+    .admin-box h3 { margin: 0 0 8px; font-size: 1.02rem; font-weight: 800; color: #0f172a; }
+    .admin-box p { margin: 0 0 14px; font-size: 0.85rem; color: var(--muted); line-height: 1.45; }
     .admin-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
     .btn-primary { background: var(--primary); color: white; border: none; padding: 11px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; }
     .btn-warning { background: #f59e0b; color: white; border: none; padding: 11px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; }
     .btn-coffee { background: #8b5cf6; color: white; border: none; padding: 11px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; }
@@ -258,7 +285,7 @@
       backdrop-filter: blur(4px); z-index: 999; align-items: center; justify-content: center; padding: 20px;
     }
     .modal-box {
-      background: white; border-radius: 20px; padding: 28px; max-width: 400px; width: 100%;
+      background: white; border-radius: 20px; padding: 28px; max-width: 410px; width: 100%;
       text-align: center; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
     }
     .modal-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
@@ -282,20 +309,18 @@
 </header>
 
 <div class="container">
-  <!-- 6 Saatlik Cihaz Ceza Uyarı Bandı -->
   <div class="penalty-banner" id="penaltyBanner">
     <div>
-      <div style="font-size:1.05rem; font-weight:800;">🚫 Cihaz Rezervasyon Kısıtlaması (6 Saat Ceza)</div>
-      <div style="font-size:0.86rem; opacity:0.95; margin-top:3px;">Uzaktan ayırdığınız masaya 45 dakika içinde giriş yapmadığınız için bu cihaz geçici olarak engellendi.</div>
+      <div style="font-size:1.05rem; font-weight:800;">🚫 Rezervasyon Kısıtlaması (6 Saat Ceza)</div>
+      <div style="font-size:0.86rem; opacity:0.95; margin-top:3px;">Uzaktan ayırdığınız masaya 45 dakika içinde giriş yapmadığınız için numaranız geçici olarak engellendi.</div>
     </div>
     <div class="countdown-badge" style="color:#1e293b;" id="penaltyTimerText">06:00:00</div>
   </div>
 
-  <!-- Uzaktan Ön Rezervasyon (45 Dk Varış) Bilgi Bandı -->
   <div class="reserve-info-banner" id="myReserveBanner">
     <div>
       <div style="font-size:1.05rem; font-weight:800;">⏳ Ön Rezervasyon Aktif (45 Dk Varış Süresi)</div>
-      <div style="font-size:0.86rem; opacity:0.95; margin-top:3px;">Kütüphane alanına (200m içine) girdiğinizde veya kütüphane Wi-Fi ağına bağlandığınızda süre kalkar. Gelmezseniz cihazınız <strong>6 saat</strong> ceza alır!</div>
+      <div style="font-size:0.86rem; opacity:0.95; margin-top:3px;">Kütüphane alanına (200m içine) girdiğinizde veya kütüphane Wi-Fi ağına bağlandığınızda süre kalkar. Gelmezseniz numaranız <strong>6 saat</strong> ceza alır!</div>
     </div>
     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
       <div class="countdown-badge" style="color:#1d4ed8;" id="reserveTimerText">45:00</div>
@@ -304,7 +329,6 @@
     </div>
   </div>
 
-  <!-- 200m Konum Uzaklaşma Uyarı Bandı -->
   <div class="alert-banner" id="geoWarningBanner">
     <div>
       <div style="font-size:1.05rem; font-weight:800;">⚠️ Kütüphane Alanından Uzaklaştınız!</div>
@@ -316,7 +340,6 @@
     </div>
   </div>
 
-  <!-- Aktif Mola Bilgi Bandı -->
   <div class="break-info-banner" id="myBreakInfoBanner">
     <div>
       <div style="font-size:1.05rem; font-weight:800;" id="myBreakBannerTitle">🍽️ Moladasınız</div>
@@ -328,7 +351,6 @@
     </div>
   </div>
 
-  <!-- Mola Süre Aşımı (2 Dakika Kritik Uyarı Bandı) -->
   <div class="alert-banner" id="breakOverdueBanner">
     <div>
       <div style="font-size:1.05rem; font-weight:800;" id="breakOverdueTitle">🚨 Mola Süreniz Doldu!</div>
@@ -340,14 +362,15 @@
     </div>
   </div>
 
-  <!-- Üst Özet Kartı -->
   <div class="dashboard-card">
     <div class="top-bar">
       <div class="lib-selector">
         <label><strong>📍 Şube:</strong></label>
         <select id="libSelect" onchange="onLibraryChange()"></select>
+        <span id="closingTimeBadge" style="font-size:0.8rem; font-weight:700; color:#64748b; background:#f1f5f9; padding:6px 10px; border-radius:8px;">🌙 Kapanış: Belirtilmedi</span>
       </div>
       <div class="badges">
+        <div class="user-pill" id="userIdentityBadge" onclick="openUserLoginModal(false)" title="Numaranızı tanımlayın veya değiştirin">👤 Giriş Yapılmadı</div>
         <div class="geo-pill" id="geoStatus" onclick="refreshVerification()" title="Konum ve Wi-Fi durumunu yenile">📍 Doğrulanıyor...</div>
         <div class="live-pill" id="connStatus"><span class="pulse-dot"></span> Bağlanıyor...</div>
       </div>
@@ -366,7 +389,6 @@
     </div>
   </div>
 
-  <!-- Öğrenci Görünümü -->
   <div class="dashboard-card" id="studentView">
     <h2 style="margin:0 0 6px; font-size:1.25rem; font-weight:800;">Kat & Masa Yerleşim Planı</h2>
     <p style="margin:0 0 16px; color:var(--muted); font-size:0.9rem;">Kütüphane içindeyken (Wi-Fi veya 200m GPS) boş masalara tıklayarak hemen oturabilir, uzaktayken <strong>45 dk ön rezervasyon</strong> alabilir, kendi masanıza tıklayarak <strong>1 kez kahve (30 dk)</strong> ve <strong>1 kez yemek (1 saat)</strong> molası verebilir veya çıkış yapabilirsiniz.</p>
@@ -375,107 +397,19 @@
     <div id="desksContainer"></div>
   </div>
 
-  <!-- Yönetici Paneli -->
   <div class="dashboard-card admin-panel" id="adminView">
-    <h2 style="margin:0 0 6px; font-size:1.25rem; font-weight:800;">⚙️ Kütüphane & Kat Yönetim Paneli</h2>
-    <p style="margin:0 0 18px; color:var(--muted); font-size:0.9rem;">Şube Wi-Fi ağını ve GPS konumunu kilitleyebilir, katları yönetebilir veya masaları sıfırlayabilirsiniz.</p>
-
-    <!-- Wi-Fi IP Doğrulama Kutusu -->
-    <div class="admin-box">
-      <h3>🌐 Kütüphane Wi-Fi Ağı Kilidi (Bilgisayarlar İçin Kesin Çözüm)</h3>
-      <p style="margin:0 0 12px; font-size:0.84rem; color:var(--muted);" id="libWifiInfoText">Kütüphanenin Wi-Fi ağına bağlıyken aşağıdaki butona bastığınızda, o ağa bağlanan tüm bilgisayar ve telefonlar GPS olmasa bile kütüphane içinde kabul edilir.</p>
-      <div class="admin-row">
-        <button class="btn-primary" onclick="saveLibraryWifiIp()">🌐 Şu Anki Wi-Fi Ağını Kütüphane Ağı Yap</button>
-        <button class="btn-secondary" onclick="clearLibraryWifiIp()">🔓 Wi-Fi Kilidini Kaldır</button>
+    <div class="admin-header-bar">
+      <div>
+        <h2 style="margin:0; font-size:1.25rem; font-weight:800;">⚙️ Kütüphane Yönetim Merkezi</h2>
+        <span style="font-size:0.86rem; color:var(--muted);">Seçili Şube: <strong id="adminCurrentLibName" style="color:var(--text);">-</strong></span>
       </div>
+      <button class="btn-secondary" onclick="switchView('student')">← Masa Haritasına Dön</button>
     </div>
 
-    <!-- GPS Konum Kutusu -->
-    <div class="admin-box">
-      <h3>📍 GPS Konum Kilidi (Mobil Veri İle Girenler İçin)</h3>
-      <p style="margin:0 0 12px; font-size:0.84rem; color:var(--muted);" id="libGeoInfoText">Kütüphanenin içinde (tercihen telefondan) aşağıdaki butona basarsanız, kütüphaneye 200 metreden uzak olanlar 45 dk ön rezervasyon kuralına tabi olur.</p>
-      <div class="admin-row">
-        <button class="btn-success" onclick="saveLibraryCoordinates()">📌 Şube GPS Konumunu Şu Anki Yerim Yap (200m)</button>
-        <button class="btn-secondary" onclick="clearLibraryCoordinates()">🔓 GPS Kilidini Kaldır</button>
-      </div>
-    </div>
-
-    <div class="admin-box">
-      <h3>🏢 Seçili Şubeye Kat Ekle / Düzenle</h3>
-      <div class="admin-row" style="margin-bottom:12px;">
-        <input type="text" id="newFloorName" placeholder="Kat Adı (Örn: 1. Kat, 2. Kat - Sessiz Salon)" style="min-width:240px;" />
-        <input type="number" id="newFloorDeskCount" placeholder="Bu Kattaki Masa Sayısı" value="12" min="1" max="500" style="width:170px;" />
-        <button class="btn-primary" onclick="addFloorToSelectedLib()">+ Bu Şubeye Kat Ekle</button>
-      </div>
-      <div class="admin-row">
-        <label style="font-size:0.88rem; font-weight:700; color:var(--muted);">Mevcut Kat İşlemi:</label>
-        <select id="adminFloorSelect"></select>
-        <button class="btn-warning" onclick="resetSelectedFloorDesks()">🔄 Seçili Katın Masalarını Boşalt</button>
-        <button class="btn-dark-danger" onclick="deleteSelectedFloor()">🗑️ Seçili Katı Sil</button>
-      </div>
-    </div>
-
-    <div class="admin-box">
-      <h3>🏛️ Yeni Şube Oluştur / Şube Sil</h3>
-      <div class="admin-row">
-        <input type="text" id="newLibName" placeholder="Yeni Şube Adı (Örn: Şehit Aybüke Kütüphanesi)" style="min-width:230px;" />
-        <input type="number" id="newLibFloorCount" placeholder="Kat Sayısı" value="4" min="1" max="15" style="width:130px;" />
-        <input type="number" id="newLibDeskPerFloor" placeholder="Kat Başı Masa" value="25" min="1" max="500" style="width:140px;" />
-        <button class="btn-success" onclick="addLibrary()">+ Şube Oluştur</button>
-        <button class="btn-dark-danger" onclick="deleteSelectedLibrary()">🗑️ Seçili Şubeyi Sil</button>
-      </div>
-    </div>
-
-    <div class="admin-box" style="margin-bottom:0;">
-      <h3>🛠️ Hızlı Bakım & Test Kontrolleri</h3>
-      <div class="admin-row">
-        <button class="btn-danger" onclick="resetAllDesks()">🔄 Şubedeki TÜM Katların Masalarını Boşalt</button>
-        <button class="btn-primary" onclick="toggleGeoSim()">🧪 Test: Dışarıda / İçeride Simülasyonu</button>
-        <button class="btn-warning" onclick="fastForwardMyBreak()">⚡ Test: Aktif Sayacı 5 Saniyeye İndir</button>
-        <button class="btn-secondary" onclick="clearMyPenalty()">🔓 Test: Cihaz Cezamı Kaldır</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Yönetici Şifre Modalı -->
-<div class="modal-overlay" id="adminAuthModal" onclick="closeAdminAuthModal()">
-  <div class="modal-box" onclick="event.stopPropagation()">
-    <div style="font-size:2.4rem; margin-bottom:6px;">🔐</div>
-    <h3 style="margin:0 0 6px; font-weight:800;">Yönetim Paneli Girişi</h3>
-    <p style="margin:0 0 14px; color:var(--muted); font-size:0.9rem;">Devam etmek için yönetici şifresini giriniz:</p>
-    <input type="password" id="adminPassInput" placeholder="Yönetici Şifresi" style="width:100%; text-align:center;" onkeydown="if(event.key==='Enter') verifyAdminPass()" />
-    <div class="modal-actions">
-      <button class="btn-primary" onclick="verifyAdminPass()">Giriş Yap</button>
-      <button class="btn-secondary" onclick="closeAdminAuthModal()">İptal</button>
-    </div>
-  </div>
-</div>
-
-<!-- Kendi Masam İşlem Modalı -->
-<div class="modal-overlay" id="myDeskModal" onclick="closeMyDeskModal()">
-  <div class="modal-box" onclick="event.stopPropagation()">
-    <div style="font-size:2.4rem; margin-bottom:6px;">🪑</div>
-    <h3 id="myDeskModalTitle" style="margin:0 0 6px; font-weight:800;">Masanız</h3>
-    <p id="myDeskModalDesc" style="margin:0; color:var(--muted); font-size:0.9rem;">Yapmak istediğiniz işlemi seçin:</p>
-    <div class="modal-actions" id="myDeskModalButtons"></div>
-  </div>
-</div>
-
-<!-- QR Kod Modalı -->
-<div class="modal-overlay" id="qrModal" onclick="closeQrModal()">
-  <div class="modal-box" onclick="event.stopPropagation()">
-    <div style="font-size:2.4rem; margin-bottom:6px;">📱</div>
-    <h3 style="margin:0 0 6px; font-weight:800;">Kütüphane Hızlı Giriş QR</h3>
-    <p style="margin:0 0 14px; color:var(--muted); font-size:0.88rem;">Masalardaki karekodu okutarak doğrudan sisteme erişebilirsiniz.</p>
-    <img id="qrImage" src="" alt="QR Kod" style="width:220px; height:220px; border-radius:12px; border:1px solid #e2e8f0; padding:8px;" />
-    <div class="modal-actions">
-      <button class="btn-secondary" onclick="closeQrModal()">Kapat</button>
-    </div>
-  </div>
-</div>
-
-<script>
+    <div class="admin-tabs">
+      <button class="admin-tab-btn active" onclick="switchAdminTab('security', this)">📍 Konum & Wi-Fi</button>
+      <button class="admin-tab-btn" onclick="switchAdminTab('closing', this)">⏰ Kapanış & Kurallar</button>
+      <button class="admin-tab-btn" onclick="switchAdminTab('structure', this)">🏢 Şube & Katlar</button><script>
   // --- FIREBASE YAPILANDIRMASI ---
   const firebaseConfig = {
     apiKey: "AIzaSyBPytZ5jz_fpK0omkj91u1ugLt8moT51RA",
@@ -492,29 +426,106 @@
 
   // --- YÖNETİCİ ŞİFRESİ VE SABİTLER ---
   const ADMIN_PASSWORD = "12876066028";
-  const ALLOWED_RADIUS_METERS = 200;              // GPS toleransı (200m)
-  const PENALTY_DURATION_MS = 6 * 60 * 60 * 1000; // 6 Saat Ceza
-  const RESERVE_DURATION_MS = 45 * 60 * 1000;     // 45 Dakika Varış Süresi
+  const ALLOWED_RADIUS_METERS = 200;
+  const PENALTY_DURATION_MS = 6 * 60 * 60 * 1000;
+  const RESERVE_DURATION_MS = 45 * 60 * 1000;
 
-  let DEVICE_ID = localStorage.getItem('smart_lib_device_id');
-  if (!DEVICE_ID) {
-    DEVICE_ID = 'dev_' + Math.random().toString(36).substring(2, 12) + '_' + Date.now();
-    localStorage.setItem('smart_lib_device_id', DEVICE_ID);
+  let USER_ID = localStorage.getItem('smart_lib_user_phone') || '';
+  let cloudPenaltyUntil = 0;
+  let pendingDeskTarget = null;
+  let penaltyUnsubscribe = null;
+
+  function sanitizeUserId(raw) {
+    return String(raw || '').replace(/\D/g, '').replace(/^0+/, '');
   }
 
-  function getPenaltyUntil() {
-    return parseInt(localStorage.getItem('smart_lib_penalty_until') || '0', 10);
+  function updateUserIdentityBadge() {
+    const el = document.getElementById('userIdentityBadge');
+    if (!el) return;
+    if (USER_ID) {
+      const masked = USER_ID.length >= 7
+        ? USER_ID.slice(0, 3) + '***' + USER_ID.slice(-2)
+        : USER_ID;
+      el.innerText = `🪪 ${masked} (Değiştir)`;
+      el.style.background = '#ecfdf5';
+      el.style.borderColor = '#6ee7b7';
+      el.style.color = '#065f46';
+    } else {
+      el.innerText = '👤 Numara Gir (Giriş Yap)';
+      el.style.background = '#f1f5f9';
+      el.style.borderColor = '#cbd5e1';
+      el.style.color = '#0f172a';
+    }
   }
-  function setPenalty(ms) {
-    localStorage.setItem('smart_lib_penalty_until', String(Date.now() + ms));
+
+  function subscribeUserPenalty(uid) {
+    if (penaltyUnsubscribe) {
+      penaltyUnsubscribe();
+      penaltyUnsubscribe = null;
+    }
+    cloudPenaltyUntil = 0;
+    if (!uid) return;
+
+    penaltyUnsubscribe = fsDb.collection('penalties').doc(uid).onSnapshot(doc => {
+      if (doc.exists && doc.data().penaltyUntil) {
+        cloudPenaltyUntil = Number(doc.data().penaltyUntil) || 0;
+      } else {
+        cloudPenaltyUntil = 0;
+      }
+      updateTimers();
+    });
   }
+
+  function setCloudPenalty(uid, ms) {
+    if (!uid) return;
+    const until = Date.now() + ms;
+    cloudPenaltyUntil = until;
+    fsDb.collection('penalties').doc(uid).set({
+      penaltyUntil: until,
+      updatedAt: Date.now()
+    }, { merge: true });
+  }
+
   function clearMyPenalty() {
-    localStorage.removeItem('smart_lib_penalty_until');
-    alert("Cihaz cezası kaldırıldı.");
+    if (!USER_ID) return alert("Önce aktif bir numara tanımlı olmalı.");
+    cloudPenaltyUntil = 0;
+    fsDb.collection('penalties').doc(USER_ID).delete();
+    alert(`✅ ${USER_ID} numarasının cezası buluttan kaldırıldı.`);
     updateTimers();
   }
 
-  // --- DURUM DEĞİŞKENLERİ ---
+  function openUserLoginModal(withPending = false) {
+    if (!withPending) pendingDeskTarget = null;
+    document.getElementById('userPhoneInput').value = USER_ID || '';
+    document.getElementById('userLoginModal').style.display = 'flex';
+    setTimeout(() => document.getElementById('userPhoneInput').focus(), 100);
+  }
+
+  function closeUserLoginModal() {
+    document.getElementById('userLoginModal').style.display = 'none';
+    pendingDeskTarget = null;
+  }
+
+  function saveUserIdentity() {
+    const cleaned = sanitizeUserId(document.getElementById('userPhoneInput').value);
+    if (cleaned.length < 7) {
+      alert("Lütfen geçerli bir telefon (en az 10 hane) veya öğrenci numarası girin.");
+      return;
+    }
+    USER_ID = cleaned;
+    localStorage.setItem('smart_lib_user_phone', USER_ID);
+    updateUserIdentityBadge();
+    subscribeUserPenalty(USER_ID);
+
+    const target = pendingDeskTarget;
+    closeUserLoginModal();
+    renderUI();
+
+    if (target) {
+      setTimeout(() => onDeskClick(target.fIdx, target.dIdx), 250);
+    }
+  }
+
   let libraries = [];
   let selectedLibId = null;
   let selectedFloorIdx = 'ALL';
@@ -524,7 +535,6 @@
   let simOutside = false;
   let geoLeaveSeconds = 0;
 
-  // --- MEVCUT FIRESTORE VERİSİNİ KORUYARAK OKUMA ---
   function normalizeLibrary(docId, raw) {
     const floorsRaw = Array.isArray(raw.floors) ? raw.floors : [];
     const floors = floorsRaw.map((f, fIdx) => {
@@ -553,6 +563,8 @@
       lat: typeof raw.lat === 'number' ? raw.lat : null,
       lng: typeof raw.lng === 'number' ? raw.lng : null,
       wifiIp: typeof raw.wifiIp === 'string' && raw.wifiIp.trim() !== '' ? raw.wifiIp.trim() : null,
+      closingTime: typeof raw.closingTime === 'string' && raw.closingTime.includes(':') ? raw.closingTime : null,
+      lastAutoResetDate: raw.lastAutoResetDate || null,
       floors
     };
   }
@@ -563,6 +575,8 @@
       lat: lib.lat,
       lng: lib.lng,
       wifiIp: lib.wifiIp || null,
+      closingTime: lib.closingTime || null,
+      lastAutoResetDate: lib.lastAutoResetDate || null,
       floors: lib.floors.map(f => ({
         id: f.floorKey,
         name: f.name,
@@ -606,7 +620,6 @@
     return libraries.find(l => l.id === selectedLibId) || libraries[0];
   }
 
-  // --- WI-FI IP VE GPS HİBRİT DOĞRULAMA ---
   async function fetchPublicIp() {
     try {
       const res = await fetch('https://api.ipify.org?format=json');
@@ -644,7 +657,6 @@
     return getDistance(userCoords.lat, userCoords.lng, lib.lat, lib.lng) <= ALLOWED_RADIUS_METERS;
   }
 
-  // Kullanıcı kütüphanede mi? (Wi-Fi eşleşirse VEYA GPS 200m içindeyse TRUE döner)
   function isInsideLib(lib) {
     if (simOutside) return false;
     if (!lib) return true;
@@ -652,13 +664,9 @@
     const hasWifiLock = Boolean(lib.wifiIp);
     const hasGpsLock = (lib.lat !== null && lib.lng !== null);
 
-    // Hiçbir kilit ayarlanmamışsa serbest
     if (!hasWifiLock && !hasGpsLock) return true;
-
-    // İkisinden biri bile doğrulanırsa kütüphane içinde kabul et
     if (isWifiMatched(lib)) return true;
     if (isGpsMatched(lib)) return true;
-
     return false;
   }
 
@@ -704,18 +712,27 @@
     const el = document.getElementById('geoStatus');
     const infoEl = document.getElementById('libGeoInfoText');
     const wifiInfoEl = document.getElementById('libWifiInfoText');
+    const closingInfoEl = document.getElementById('libClosingInfoText');
+    const closingBadgeEl = document.getElementById('closingTimeBadge');
     if (!lib) return;
 
+    if (closingBadgeEl) {
+      closingBadgeEl.innerText = lib.closingTime ? `🌙 Kapanış: ${lib.closingTime}` : '🌙 Kapanış: Belirtilmedi';
+    }
+    if (closingInfoEl) {
+      closingInfoEl.innerText = lib.closingTime
+        ? `✅ Otomatik gece kapanışı AKTİF. Her gün saat ${lib.closingTime} olduğunda açık kalan tüm masalar otomatik sıfırlanır.`
+        : `⚠️ Gece kapanış saati ayarlı değil. Aşağıdan saat seçip kaydedebilirsiniz.`;
+    }
     if (wifiInfoEl) {
       wifiInfoEl.innerText = lib.wifiIp
-        ? `✅ Kütüphane Wi-Fi IP Kilidi AKTİF (Kayıtlı IP: ${lib.wifiIp} | Sizin IP: ${userPublicIp || 'Alınıyor...'}).`
-        : `⚠️ Wi-Fi ağ kilidi ayarlanmamış. Kütüphanenin Wi-Fi ağına bağlıyken mavi butona basın (Sizin IP: ${userPublicIp || 'Alınıyor...'}).`;
+        ? `✅ Wi-Fi IP Kilidi AKTİF (Kayıtlı: ${lib.wifiIp} | Sizin IP: ${userPublicIp || '...'}).`
+        : `⚠️ Wi-Fi ağ kilidi ayarlı değil (Sizin IP: ${userPublicIp || 'Alınıyor...'}).`;
     }
-
     if (infoEl) {
       infoEl.innerText = lib.lat !== null
-        ? `✅ Şube GPS Kilidi AKTİF (Merkez: ${lib.lat.toFixed(5)}, ${lib.lng.toFixed(5)} | Sınır: ${ALLOWED_RADIUS_METERS}m).`
-        : `⚠️ GPS konum kilidi ayarlanmamış. Kütüphanedeyken yeşil butona basın.`;
+        ? `✅ GPS Kilidi AKTİF (${lib.lat.toFixed(5)}, ${lib.lng.toFixed(5)} | Sınır: ${ALLOWED_RADIUS_METERS}m).`
+        : `⚠️ GPS konum kilidi ayarlı değil.`;
     }
 
     if (simOutside) {
@@ -728,13 +745,13 @@
     const hasGpsLock = (lib.lat !== null && lib.lng !== null);
 
     if (!hasWifiLock && !hasGpsLock) {
-      el.innerText = '📍 Konum/Wi-Fi Kilidi Ayarlanmamış';
+      el.innerText = '📍 Konum/Wi-Fi Kilidi Yok';
       el.style.background = '#eff6ff'; el.style.color = '#1d4ed8';
       return;
     }
 
     if (isWifiMatched(lib)) {
-      el.innerText = '🌐 Kütüphane Wi-Fi Bağlı (İçeridesiniz)';
+      el.innerText = '🌐 Kütüphane Wi-Fi Bağlı';
       el.style.background = '#ecfdf5'; el.style.color = '#065f46';
       return;
     }
@@ -757,14 +774,14 @@
     el.style.background = '#fef2f2'; el.style.color = '#991b1b';
   }
 
-  // --- KULLANICI MASA KONTROLÜ ---
   function findMyDesk() {
+    if (!USER_ID) return null;
     for (const lib of libraries) {
       for (let fIdx = 0; fIdx < lib.floors.length; fIdx++) {
         const floor = lib.floors[fIdx];
         for (let dIdx = 0; dIdx < floor.desks.length; dIdx++) {
           const desk = floor.desks[dIdx];
-          if (desk.ownerId === DEVICE_ID && desk.status !== 'free') {
+          if (desk.ownerId === USER_ID && desk.status !== 'free') {
             return { lib, floor, desk, fIdx, dIdx };
           }
         }
@@ -800,7 +817,6 @@
     saveLibrary(mine.lib);
   }
 
-  // --- MASA TIKLAMA İŞLEMİ ---
   function onDeskClick(fIdx, dIdx) {
     const lib = getCurrentLib();
     if (!lib || !lib.floors[fIdx] || !lib.floors[fIdx].desks[dIdx]) return;
@@ -808,7 +824,7 @@
     const floor = lib.floors[fIdx];
     const desk = floor.desks[dIdx];
 
-    if (desk.ownerId === DEVICE_ID && desk.status !== 'free') {
+    if (USER_ID && desk.ownerId === USER_ID && desk.status !== 'free') {
       openMyDeskModal(lib, floor, desk);
       return;
     }
@@ -822,35 +838,38 @@
       return;
     }
 
+    if (!USER_ID) {
+      pendingDeskTarget = { fIdx, dIdx };
+      openUserLoginModal(true);
+      return;
+    }
+
     const hasWifiLock = Boolean(lib.wifiIp);
     const hasGpsLock = (lib.lat !== null && lib.lng !== null);
 
-    // Kütüphane Wi-Fi ağında değilse ve GPS kilidi varsa ama konum izni verilmemişse uyar
     if ((hasWifiLock || hasGpsLock) && !isWifiMatched(lib) && !userCoords && !simOutside) {
       refreshVerification();
       alert("📍 Masa seçebilmek için kütüphane Wi-Fi ağına bağlanın veya tarayıcınızdan KONUM İZNİ verin.\n\n(WhatsApp içinden açtıysanız sağ üstten 'Tarayıcıda Aç / Chrome / Safari' seçeneğini kullanın.)");
       return;
     }
 
-    // 6 Saatlik Ceza Kontrolü
-    const penaltyUntil = getPenaltyUntil();
-    if (Date.now() < penaltyUntil) {
-      const rem = penaltyUntil - Date.now();
+    if (Date.now() < cloudPenaltyUntil) {
+      const rem = cloudPenaltyUntil - Date.now();
       const hrs = Math.floor(rem / 3600000);
       const mins = Math.floor((rem % 3600000) / 60000);
-      alert(`⛔ Ceza Süreniz Devam Ediyor!\nÖnceki ön rezervasyonunuza 45 dk içinde gelmediğiniz için ${hrs} saat ${mins} dakika daha masa ayıramazsınız.`);
+      alert(`⛔ Ceza Süreniz Devam Ediyor!\nÖnceki ön rezervasyonunuza 45 dk içinde gelmediğiniz için ${USER_ID} numarası ${hrs} saat ${mins} dakika daha masa ayıramaz.`);
       return;
     }
 
     const existing = findMyDesk();
     if (existing) {
-      alert(`Zaten aktif bir masanız var: ${existing.lib.name} - ${existing.desk.name}. Önce mevcut masanızdan çıkış yapmalısınız.`);
+      alert(`Bu numara ile zaten aktif bir masanız var: ${existing.lib.name} - ${existing.desk.name}. Önce mevcut masanızdan çıkış yapmalısınız.`);
       return;
     }
 
     if (isInsideLib(lib)) {
       desk.status = 'busy';
-      desk.ownerId = DEVICE_ID;
+      desk.ownerId = USER_ID;
       desk.reservedUntil = null;
       desk.breakType = null;
       desk.breakUntil = null;
@@ -864,12 +883,12 @@
       const ok = confirm(
         `📍 Şu anda kütüphane alanı dışındasınız ${distText}.\n\n` +
         `${desk.name} için 45 dakikalık ÖN REZERVASYON başlatılsın mı?\n\n` +
-        `⚠️ KURAL: 45 dakika içinde kütüphaneye gelmezseniz (veya Wi-Fi ağına bağlanmazsanız) masanız iptal edilir ve bu cihaz 6 SAAT boyunca masa ayıramaz!`
+        `⚠️ KURAL: 45 dakika içinde kütüphaneye gelmezseniz masanız iptal edilir ve numaranız 6 SAAT boyunca masa ayıramaz!`
       );
       if (!ok) return;
 
       desk.status = 'reserved';
-      desk.ownerId = DEVICE_ID;
+      desk.ownerId = USER_ID;
       desk.reservedUntil = Date.now() + RESERVE_DURATION_MS;
       desk.breakType = null;
       desk.breakUntil = null;
@@ -879,7 +898,6 @@
     }
   }
 
-  // --- KENDİ MASAM İŞLEM MODALI ---
   function openMyDeskModal(lib, floor, desk) {
     document.getElementById('myDeskModalTitle').innerText = `${desk.name} (${floor.name})`;
     const desc = document.getElementById('myDeskModalDesc');
@@ -969,7 +987,27 @@
     desk.mealUsed = false;
   }
 
-  // --- ZAMANLAYICI DÖNGÜSÜ ---
+  function checkAutoClosing(lib, nowDate) {
+    if (!lib.closingTime) return false;
+    const [ch, cm] = lib.closingTime.split(':').map(Number);
+    if (isNaN(ch) || isNaN(cm)) return false;
+
+    const todayKey = `${nowDate.getFullYear()}-${String(nowDate.getMonth() + 1).padStart(2, '0')}-${String(nowDate.getDate()).padStart(2, '0')}`;
+    if (lib.lastAutoResetDate === todayKey) return false;
+
+    const nowMins = nowDate.getHours() * 60 + nowDate.getMinutes();
+    const closeMins = ch * 60 + cm;
+
+    if (nowMins >= closeMins) {
+      lib.floors.forEach(f => {
+        f.desks.forEach(d => resetDeskFields(d));
+      });
+      lib.lastAutoResetDate = todayKey;
+      return true;
+    }
+    return false;
+  }
+
   function formatDuration(ms) {
     const totalSec = Math.max(0, Math.floor(ms / 1000));
     const h = Math.floor(totalSec / 3600);
@@ -981,15 +1019,22 @@
 
   function updateTimers() {
     const now = Date.now();
+    const nowDate = new Date(now);
     let dirtyLib = null;
 
     for (const lib of libraries) {
+      if (checkAutoClosing(lib, nowDate)) {
+        dirtyLib = lib;
+      }
+
       for (const floor of lib.floors) {
         for (const desk of floor.desks) {
           if (desk.status === 'reserved' && desk.reservedUntil && now >= desk.reservedUntil) {
-            if (desk.ownerId === DEVICE_ID) {
-              setPenalty(PENALTY_DURATION_MS);
-              alert("⛔ 45 dakikalık ön rezervasyon süreniz doldu ve kütüphaneye gelmediğiniz için masanız iptal edildi. Cihazınız 6 saat boyunca masa ayıramaz.");
+            if (desk.ownerId) {
+              setCloudPenalty(desk.ownerId, PENALTY_DURATION_MS);
+            }
+            if (USER_ID && desk.ownerId === USER_ID) {
+              alert("⛔ 45 dakikalık ön rezervasyon süreniz doldu ve kütüphaneye gelmediğiniz için masanız iptal edildi. Numaranız 6 saat boyunca masa ayıramaz.");
             }
             resetDeskFields(desk);
             dirtyLib = lib;
@@ -1005,10 +1050,9 @@
     if (dirtyLib) saveLibrary(dirtyLib);
 
     const penaltyBanner = document.getElementById('penaltyBanner');
-    const penaltyUntil = getPenaltyUntil();
-    if (now < penaltyUntil) {
+    if (USER_ID && now < cloudPenaltyUntil) {
       penaltyBanner.style.display = 'flex';
-      document.getElementById('penaltyTimerText').innerText = formatDuration(penaltyUntil - now);
+      document.getElementById('penaltyTimerText').innerText = formatDuration(cloudPenaltyUntil - now);
     } else {
       penaltyBanner.style.display = 'none';
     }
@@ -1073,13 +1117,18 @@
 
   setInterval(updateTimers, 1000);
 
-  // --- EKRAN ÇİZİMİ ---
   function renderUI() {
     const lib = getCurrentLib();
     if (!lib) return;
 
     const libSel = document.getElementById('libSelect');
     libSel.innerHTML = libraries.map(l => `<option value="${l.id}" ${l.id === lib.id ? 'selected' : ''}>${l.name}</option>`).join('');
+
+    const adminNameEl = document.getElementById('adminCurrentLibName');
+    if (adminNameEl) adminNameEl.innerText = lib.name;
+
+    const closingInput = document.getElementById('closingTimeInput');
+    if (closingInput && lib.closingTime) closingInput.value = lib.closingTime;
 
     const adminFloorSel = document.getElementById('adminFloorSelect');
     if (adminFloorSel) {
@@ -1122,7 +1171,7 @@
 
       const fFree = floor.desks.filter(d => d.status === 'free').length;
       const desksHtml = floor.desks.map((d, dIdx) => {
-        const isMine = d.ownerId === DEVICE_ID && d.status !== 'free';
+        const isMine = USER_ID && d.ownerId === USER_ID && d.status !== 'free';
         let icon = '🟢', statusText = 'Boş', subText = 'Tıkla & Ayır';
 
         if (d.status === 'reserved') {
@@ -1174,15 +1223,23 @@
     renderUI();
   }
 
-  // --- YÖNETİCİ PANELİ ---
   function switchView(view) {
     document.getElementById('studentView').style.display = view === 'student' ? 'block' : 'none';
     document.getElementById('adminView').style.display = view === 'admin' ? 'block' : 'none';
   }
 
+  function switchAdminTab(tabName, btn) {
+    document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.admin-tab-content').forEach(c => c.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    const target = document.getElementById(`tab-${tabName}`);
+    if (target) target.classList.add('active');
+  }
+
   function openAdmin() {
     document.getElementById('adminPassInput').value = '';
     document.getElementById('adminAuthModal').style.display = 'flex';
+    setTimeout(() => document.getElementById('adminPassInput').focus(), 100);
   }
   function closeAdminAuthModal() {
     document.getElementById('adminAuthModal').style.display = 'none';
@@ -1202,7 +1259,7 @@
     const lib = getCurrentLib();
     lib.wifiIp = userPublicIp;
     saveLibrary(lib);
-    alert(`✅ ${lib.name} için Wi-Fi ağı kaydedildi (${userPublicIp})!\nBu ağa bağlı bilgisayar ve telefonlar doğrudan kütüphane içinde sayılacak.`);
+    alert(`✅ ${lib.name} için Wi-Fi ağı kaydedildi (${userPublicIp})!`);
   }
 
   function clearLibraryWifiIp() {
@@ -1228,6 +1285,24 @@
     lib.lng = null;
     saveLibrary(lib);
     alert("GPS konum kilidi kaldırıldı.");
+  }
+
+  function saveClosingTime() {
+    const val = document.getElementById('closingTimeInput').value;
+    if (!val) return alert("Lütfen geçerli bir kapanış saati seçin.");
+    const lib = getCurrentLib();
+    lib.closingTime = val;
+    lib.lastAutoResetDate = null;
+    saveLibrary(lib);
+    alert(`✅ ${lib.name} için otomatik gece kapanış saati ${val} olarak ayarlandı.`);
+  }
+
+  function clearClosingTime() {
+    const lib = getCurrentLib();
+    lib.closingTime = null;
+    lib.lastAutoResetDate = null;
+    saveLibrary(lib);
+    alert("Otomatik gece kapanış saati kaldırıldı.");
   }
 
   function addFloorToSelectedLib() {
@@ -1291,7 +1366,7 @@
     }));
 
     const newId = 'lib_' + Date.now();
-    const newLib = { id: newId, name, lat: null, lng: null, wifiIp: null, floors };
+    const newLib = { id: newId, name, lat: null, lng: null, wifiIp: null, closingTime: "22:00", lastAutoResetDate: null, floors };
     selectedLibId = newId;
     document.getElementById('newLibName').value = '';
     saveLibrary(newLib);
@@ -1307,6 +1382,7 @@
     const lib = getCurrentLib();
     lib.floors.forEach(f => f.desks.forEach(resetDeskFields));
     saveLibrary(lib);
+    alert(`🌙 ${lib.name} içindeki tüm masalar sıfırlandı.`);
   }
 
   function toggleGeoSim() {
@@ -1343,7 +1419,8 @@
     document.getElementById('qrModal').style.display = 'none';
   }
 
-  // BAŞLAT
+  updateUserIdentityBadge();
+  if (USER_ID) subscribeUserPenalty(USER_ID);
   initRealtime();
   startGeo();
 </script>
