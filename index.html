@@ -154,7 +154,7 @@
       padding: 7px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 600;
     }
     .live-pill { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; }
-    .geo-pill { background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; }
+    .geo-pill { background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; cursor: pointer; }
     .pulse-dot {
       width: 9px; height: 9px; background: #22c55e; border-radius: 50%;
       animation: pulse 1.8s infinite;
@@ -271,7 +271,7 @@
     <div class="brand-icon">🏛️</div>
     <div>
       <h1>Akıllı Kütüphane Sistemi</h1>
-      <span>Yüksek Kapasiteli Kat & Konum Korumalı Masa Platformu</span>
+      <span>Wi-Fi & GPS Hibrit Doğrulamalı Canlı Masa Platformu</span>
     </div>
   </div>
   <div class="nav-btns">
@@ -295,7 +295,7 @@
   <div class="reserve-info-banner" id="myReserveBanner">
     <div>
       <div style="font-size:1.05rem; font-weight:800;">⏳ Ön Rezervasyon Aktif (45 Dk Varış Süresi)</div>
-      <div style="font-size:0.86rem; opacity:0.95; margin-top:3px;">Kütüphane alanına (100m içine) girdiğinizde süre otomatik kalkar ve oturumunuz başlar. Gelmezseniz cihazınız <strong>6 saat</strong> ceza alır!</div>
+      <div style="font-size:0.86rem; opacity:0.95; margin-top:3px;">Kütüphane alanına (200m içine) girdiğinizde veya kütüphane Wi-Fi ağına bağlandığınızda süre kalkar. Gelmezseniz cihazınız <strong>6 saat</strong> ceza alır!</div>
     </div>
     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
       <div class="countdown-badge" style="color:#1d4ed8;" id="reserveTimerText">45:00</div>
@@ -304,10 +304,10 @@
     </div>
   </div>
 
-  <!-- 100m Konum Uzaklaşma Uyarı Bandı -->
+  <!-- 200m Konum Uzaklaşma Uyarı Bandı -->
   <div class="alert-banner" id="geoWarningBanner">
     <div>
-      <div style="font-size:1.05rem; font-weight:800;">⚠️ Kütüphane Alanından 100m Uzaklaştınız!</div>
+      <div style="font-size:1.05rem; font-weight:800;">⚠️ Kütüphane Alanından Uzaklaştınız!</div>
       <div style="font-size:0.86rem; opacity:0.95; margin-top:3px;">Çıkış yapmayı unuttuysanız veya 120 saniye içinde kütüphaneye dönmezseniz masanız otomatik boşa düşecektir.</div>
     </div>
     <div style="display:flex; align-items:center; gap:10px;">
@@ -348,7 +348,7 @@
         <select id="libSelect" onchange="onLibraryChange()"></select>
       </div>
       <div class="badges">
-        <div class="geo-pill" id="geoStatus">📍 Konum Kontrol Ediliyor...</div>
+        <div class="geo-pill" id="geoStatus" onclick="refreshVerification()" title="Konum ve Wi-Fi durumunu yenile">📍 Doğrulanıyor...</div>
         <div class="live-pill" id="connStatus"><span class="pulse-dot"></span> Bağlanıyor...</div>
       </div>
     </div>
@@ -369,7 +369,7 @@
   <!-- Öğrenci Görünümü -->
   <div class="dashboard-card" id="studentView">
     <h2 style="margin:0 0 6px; font-size:1.25rem; font-weight:800;">Kat & Masa Yerleşim Planı</h2>
-    <p style="margin:0 0 16px; color:var(--muted); font-size:0.9rem;">Kütüphane içindeyken boş (yeşil) masalara tıklayarak rezerve edebilir, uzaktayken <strong>45 dk ön rezervasyon</strong> alabilir, kendi masanıza tıklayarak <strong>1 kez kahve (30 dk)</strong> ve <strong>1 kez yemek (1 saat)</strong> molası verebilir veya çıkış yapabilirsiniz.</p>
+    <p style="margin:0 0 16px; color:var(--muted); font-size:0.9rem;">Kütüphane içindeyken (Wi-Fi veya 200m GPS) boş masalara tıklayarak hemen oturabilir, uzaktayken <strong>45 dk ön rezervasyon</strong> alabilir, kendi masanıza tıklayarak <strong>1 kez kahve (30 dk)</strong> ve <strong>1 kez yemek (1 saat)</strong> molası verebilir veya çıkış yapabilirsiniz.</p>
     
     <div class="floor-tabs" id="floorTabs"></div>
     <div id="desksContainer"></div>
@@ -378,14 +378,25 @@
   <!-- Yönetici Paneli -->
   <div class="dashboard-card admin-panel" id="adminView">
     <h2 style="margin:0 0 6px; font-size:1.25rem; font-weight:800;">⚙️ Kütüphane & Kat Yönetim Paneli</h2>
-    <p style="margin:0 0 18px; color:var(--muted); font-size:0.9rem;">Şube konum kilidi ekleyebilir, katları yönetebilir veya masaları sıfırlayabilirsiniz.</p>
+    <p style="margin:0 0 18px; color:var(--muted); font-size:0.9rem;">Şube Wi-Fi ağını ve GPS konumunu kilitleyebilir, katları yönetebilir veya masaları sıfırlayabilirsiniz.</p>
 
+    <!-- Wi-Fi IP Doğrulama Kutusu -->
     <div class="admin-box">
-      <h3>📍 Uzaktan Rezervasyon Engeli (Şube Konum Kilidi)</h3>
-      <p style="margin:0 0 12px; font-size:0.84rem; color:var(--muted);" id="libGeoInfoText">Şube konumu ayarlıysa, 100m dışındakiler 45 dk ön rezervasyon alır; kütüphane alanına girdiklerinde süre kalkar, gelmezlerse 6 saat ceza alırlar.</p>
+      <h3>🌐 Kütüphane Wi-Fi Ağı Kilidi (Bilgisayarlar İçin Kesin Çözüm)</h3>
+      <p style="margin:0 0 12px; font-size:0.84rem; color:var(--muted);" id="libWifiInfoText">Kütüphanenin Wi-Fi ağına bağlıyken aşağıdaki butona bastığınızda, o ağa bağlanan tüm bilgisayar ve telefonlar GPS olmasa bile kütüphane içinde kabul edilir.</p>
       <div class="admin-row">
-        <button class="btn-success" onclick="saveLibraryCoordinates()">📌 Şube Konumunu Şu Anki Yerim Yap (100m Kilidi Aç)</button>
-        <button class="btn-secondary" onclick="clearLibraryCoordinates()">🔓 Konum Kilidini Kaldır</button>
+        <button class="btn-primary" onclick="saveLibraryWifiIp()">🌐 Şu Anki Wi-Fi Ağını Kütüphane Ağı Yap</button>
+        <button class="btn-secondary" onclick="clearLibraryWifiIp()">🔓 Wi-Fi Kilidini Kaldır</button>
+      </div>
+    </div>
+
+    <!-- GPS Konum Kutusu -->
+    <div class="admin-box">
+      <h3>📍 GPS Konum Kilidi (Mobil Veri İle Girenler İçin)</h3>
+      <p style="margin:0 0 12px; font-size:0.84rem; color:var(--muted);" id="libGeoInfoText">Kütüphanenin içinde (tercihen telefondan) aşağıdaki butona basarsanız, kütüphaneye 200 metreden uzak olanlar 45 dk ön rezervasyon kuralına tabi olur.</p>
+      <div class="admin-row">
+        <button class="btn-success" onclick="saveLibraryCoordinates()">📌 Şube GPS Konumunu Şu Anki Yerim Yap (200m)</button>
+        <button class="btn-secondary" onclick="clearLibraryCoordinates()">🔓 GPS Kilidini Kaldır</button>
       </div>
     </div>
 
@@ -419,7 +430,7 @@
       <h3>🛠️ Hızlı Bakım & Test Kontrolleri</h3>
       <div class="admin-row">
         <button class="btn-danger" onclick="resetAllDesks()">🔄 Şubedeki TÜM Katların Masalarını Boşalt</button>
-        <button class="btn-primary" onclick="toggleGeoSim()">🧪 Test: 100m Konum Uyarısını Aç/Kapat</button>
+        <button class="btn-primary" onclick="toggleGeoSim()">🧪 Test: Dışarıda / İçeride Simülasyonu</button>
         <button class="btn-warning" onclick="fastForwardMyBreak()">⚡ Test: Aktif Sayacı 5 Saniyeye İndir</button>
         <button class="btn-secondary" onclick="clearMyPenalty()">🔓 Test: Cihaz Cezamı Kaldır</button>
       </div>
@@ -479,8 +490,9 @@
   firebase.initializeApp(firebaseConfig);
   const fsDb = firebase.firestore();
 
-  // --- YÖNETİCİ ŞİFRESİ VE CİHAZ KİMLİĞİ ---
+  // --- YÖNETİCİ ŞİFRESİ VE SABİTLER ---
   const ADMIN_PASSWORD = "12876066028";
+  const ALLOWED_RADIUS_METERS = 200;              // GPS toleransı (200m)
   const PENALTY_DURATION_MS = 6 * 60 * 60 * 1000; // 6 Saat Ceza
   const RESERVE_DURATION_MS = 45 * 60 * 1000;     // 45 Dakika Varış Süresi
 
@@ -507,11 +519,12 @@
   let selectedLibId = null;
   let selectedFloorIdx = 'ALL';
   let userCoords = null;
+  let userPublicIp = null;
+  let geoPermissionDenied = false;
   let simOutside = false;
   let geoLeaveSeconds = 0;
 
-  // --- MEVCUT FIRESTORE VERİSİNİ GÜVENLİ NORMALİZE ETME ---
-  // Eski kayıtlı şubelerdeki masa isimlerini ve yapılarını bozmadan okur
+  // --- MEVCUT FIRESTORE VERİSİNİ KORUYARAK OKUMA ---
   function normalizeLibrary(docId, raw) {
     const floorsRaw = Array.isArray(raw.floors) ? raw.floors : [];
     const floors = floorsRaw.map((f, fIdx) => {
@@ -539,6 +552,7 @@
       name: raw.name || 'Kütüphane Şubesi',
       lat: typeof raw.lat === 'number' ? raw.lat : null,
       lng: typeof raw.lng === 'number' ? raw.lng : null,
+      wifiIp: typeof raw.wifiIp === 'string' && raw.wifiIp.trim() !== '' ? raw.wifiIp.trim() : null,
       floors
     };
   }
@@ -548,6 +562,7 @@
       name: lib.name,
       lat: lib.lat,
       lng: lib.lng,
+      wifiIp: lib.wifiIp || null,
       floors: lib.floors.map(f => ({
         id: f.floorKey,
         name: f.name,
@@ -574,32 +589,7 @@
   function initRealtime() {
     fsDb.collection('libraries').onSnapshot(snapshot => {
       document.getElementById('connStatus').innerHTML = '<span class="pulse-dot"></span> Canlı Bağlı';
-      if (snapshot.empty) {
-        const defaultLib = {
-          name: 'Merkez Kütüphanesi',
-          lat: null,
-          lng: null,
-          floors: [
-            {
-              id: 'kat_1',
-              name: '1. Kat',
-              desks: Array.from({ length: 12 }, (_, i) => ({
-                id: `m_${i + 1}`,
-                name: `Masa ${i + 1}`,
-                status: 'free',
-                ownerId: null,
-                reservedUntil: null,
-                breakType: null,
-                breakUntil: null,
-                coffeeUsed: false,
-                mealUsed: false
-              }))
-            }
-          ]
-        };
-        fsDb.collection('libraries').doc('merkez_lib').set(defaultLib);
-        return;
-      }
+      if (snapshot.empty) return;
 
       libraries = snapshot.docs.map(doc => normalizeLibrary(doc.id, doc.data()));
       if (!selectedLibId || !libraries.some(l => l.id === selectedLibId)) {
@@ -616,7 +606,21 @@
     return libraries.find(l => l.id === selectedLibId) || libraries[0];
   }
 
-  // --- KONUM (GPS) HESAPLAMALARI ---
+  // --- WI-FI IP VE GPS HİBRİT DOĞRULAMA ---
+  async function fetchPublicIp() {
+    try {
+      const res = await fetch('https://api.ipify.org?format=json');
+      const data = await res.json();
+      if (data && data.ip) {
+        userPublicIp = data.ip.trim();
+        checkAutoArrival();
+        updateGeoBadge();
+      }
+    } catch (e) {
+      console.warn("IP bilgisi alınamadı:", e);
+    }
+  }
+
   function getDistance(lat1, lon1, lat2, lon2) {
     const R = 6371e3;
     const p1 = lat1 * Math.PI / 180;
@@ -628,54 +632,129 @@
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
-  function isInsideLib(lib) {
+  function isWifiMatched(lib) {
     if (simOutside) return false;
-    if (!lib || lib.lat === null || lib.lng === null) return true;
-    if (!userCoords) return false;
-    return getDistance(userCoords.lat, userCoords.lng, lib.lat, lib.lng) <= 100;
+    if (!lib || !lib.wifiIp || !userPublicIp) return false;
+    return lib.wifiIp === userPublicIp;
   }
 
-  function startGeo() {
+  function isGpsMatched(lib) {
+    if (simOutside) return false;
+    if (!lib || lib.lat === null || lib.lng === null || !userCoords) return false;
+    return getDistance(userCoords.lat, userCoords.lng, lib.lat, lib.lng) <= ALLOWED_RADIUS_METERS;
+  }
+
+  // Kullanıcı kütüphanede mi? (Wi-Fi eşleşirse VEYA GPS 200m içindeyse TRUE döner)
+  function isInsideLib(lib) {
+    if (simOutside) return false;
+    if (!lib) return true;
+
+    const hasWifiLock = Boolean(lib.wifiIp);
+    const hasGpsLock = (lib.lat !== null && lib.lng !== null);
+
+    // Hiçbir kilit ayarlanmamışsa serbest
+    if (!hasWifiLock && !hasGpsLock) return true;
+
+    // İkisinden biri bile doğrulanırsa kütüphane içinde kabul et
+    if (isWifiMatched(lib)) return true;
+    if (isGpsMatched(lib)) return true;
+
+    return false;
+  }
+
+  function requestImmediateGeo() {
     if (!navigator.geolocation) {
-      document.getElementById('geoStatus').innerText = '📍 Konum Desteklenmiyor';
+      updateGeoBadge();
       return;
     }
-    navigator.geolocation.watchPosition(pos => {
+    navigator.geolocation.getCurrentPosition(pos => {
+      geoPermissionDenied = false;
       userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
       checkAutoArrival();
       updateGeoBadge();
     }, () => {
-      document.getElementById('geoStatus').innerText = '📍 Konum İzni Kapalı (Uzaktan Mod)';
+      geoPermissionDenied = true;
+      updateGeoBadge();
+    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+  }
+
+  function refreshVerification() {
+    document.getElementById('geoStatus').innerText = '🔄 Kontrol Ediliyor...';
+    fetchPublicIp();
+    requestImmediateGeo();
+  }
+
+  function startGeo() {
+    fetchPublicIp();
+    requestImmediateGeo();
+    if (!navigator.geolocation) return;
+    navigator.geolocation.watchPosition(pos => {
+      geoPermissionDenied = false;
+      userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      checkAutoArrival();
+      updateGeoBadge();
+    }, () => {
+      geoPermissionDenied = true;
+      updateGeoBadge();
     }, { enableHighAccuracy: true, maximumAge: 5000 });
   }
 
   function updateGeoBadge() {
     const lib = getCurrentLib();
     const el = document.getElementById('geoStatus');
+    const infoEl = document.getElementById('libGeoInfoText');
+    const wifiInfoEl = document.getElementById('libWifiInfoText');
     if (!lib) return;
 
+    if (wifiInfoEl) {
+      wifiInfoEl.innerText = lib.wifiIp
+        ? `✅ Kütüphane Wi-Fi IP Kilidi AKTİF (Kayıtlı IP: ${lib.wifiIp} | Sizin IP: ${userPublicIp || 'Alınıyor...'}).`
+        : `⚠️ Wi-Fi ağ kilidi ayarlanmamış. Kütüphanenin Wi-Fi ağına bağlıyken mavi butona basın (Sizin IP: ${userPublicIp || 'Alınıyor...'}).`;
+    }
+
+    if (infoEl) {
+      infoEl.innerText = lib.lat !== null
+        ? `✅ Şube GPS Kilidi AKTİF (Merkez: ${lib.lat.toFixed(5)}, ${lib.lng.toFixed(5)} | Sınır: ${ALLOWED_RADIUS_METERS}m).`
+        : `⚠️ GPS konum kilidi ayarlanmamış. Kütüphanedeyken yeşil butona basın.`;
+    }
+
     if (simOutside) {
-      el.innerText = '🧪 Test: Kütüphane Dışı (>100m)';
+      el.innerText = `🧪 Test: Kütüphane Dışı (>${ALLOWED_RADIUS_METERS}m)`;
       el.style.background = '#fef2f2'; el.style.color = '#991b1b';
       return;
     }
-    if (lib.lat === null || lib.lng === null) {
-      el.innerText = '📍 Konum Kilidi Yok (Kütüphane İçi)';
+
+    const hasWifiLock = Boolean(lib.wifiIp);
+    const hasGpsLock = (lib.lat !== null && lib.lng !== null);
+
+    if (!hasWifiLock && !hasGpsLock) {
+      el.innerText = '📍 Konum/Wi-Fi Kilidi Ayarlanmamış';
       el.style.background = '#eff6ff'; el.style.color = '#1d4ed8';
       return;
     }
-    if (!userCoords) {
-      el.innerText = '📍 Konum Bekleniyor (Uzaktan)';
+
+    if (isWifiMatched(lib)) {
+      el.innerText = '🌐 Kütüphane Wi-Fi Bağlı (İçeridesiniz)';
+      el.style.background = '#ecfdf5'; el.style.color = '#065f46';
       return;
     }
-    const dist = Math.round(getDistance(userCoords.lat, userCoords.lng, lib.lat, lib.lng));
-    if (dist <= 100) {
+
+    if (isGpsMatched(lib)) {
+      const dist = Math.round(getDistance(userCoords.lat, userCoords.lng, lib.lat, lib.lng));
       el.innerText = `📍 Kütüphane İçindesiniz (${dist}m)`;
       el.style.background = '#ecfdf5'; el.style.color = '#065f46';
-    } else {
+      return;
+    }
+
+    if (userCoords && hasGpsLock) {
+      const dist = Math.round(getDistance(userCoords.lat, userCoords.lng, lib.lat, lib.lng));
       el.innerText = `📍 Kütüphaneye Uzaksınız (${dist}m)`;
       el.style.background = '#fffbeb'; el.style.color = '#92400e';
+      return;
     }
+
+    el.innerText = '⚠️ Wi-Fi Dışı / Konum İzni Gerekli';
+    el.style.background = '#fef2f2'; el.style.color = '#991b1b';
   }
 
   // --- KULLANICI MASA KONTROLÜ ---
@@ -694,7 +773,6 @@
     return null;
   }
 
-  // Kütüphane konumuna (100m içine) girildiğinde 45 dk ön rezervasyonu otomatik aktif oturuma çevir
   function checkAutoArrival() {
     const mine = findMyDesk();
     if (!mine) return;
@@ -706,10 +784,15 @@
   }
 
   function confirmArrivalManually() {
+    refreshVerification();
     const mine = findMyDesk();
     if (!mine || mine.desk.status !== 'reserved') return;
+
     if (!isInsideLib(mine.lib)) {
-      alert("Henüz kütüphane alanına (100m içine) girmediniz! Konumunuz algılandığında otomatik onaylanacaktır.");
+      const distInfo = (userCoords && mine.lib.lat !== null)
+        ? `\nŞu anki GPS mesafeniz: ${Math.round(getDistance(userCoords.lat, userCoords.lng, mine.lib.lat, mine.lib.lng))} metre.`
+        : '';
+      alert(`❌ Henüz kütüphane alanına (${ALLOWED_RADIUS_METERS}m içine) girmediniz ve kütüphane Wi-Fi ağına bağlı değilsiniz!${distInfo}`);
       return;
     }
     mine.desk.status = 'busy';
@@ -717,7 +800,7 @@
     saveLibrary(mine.lib);
   }
 
-  // --- MASA TIKLAMA İŞLEMİ (İNDEKS BAZLI - %100 GARANTİ ÇALIŞIR) ---
+  // --- MASA TIKLAMA İŞLEMİ ---
   function onDeskClick(fIdx, dIdx) {
     const lib = getCurrentLib();
     if (!lib || !lib.floors[fIdx] || !lib.floors[fIdx].desks[dIdx]) return;
@@ -725,13 +808,11 @@
     const floor = lib.floors[fIdx];
     const desk = floor.desks[dIdx];
 
-    // 1. Kendi masasına tıkladıysa
     if (desk.ownerId === DEVICE_ID && desk.status !== 'free') {
       openMyDeskModal(lib, floor, desk);
       return;
     }
 
-    // 2. Başkasının dolu/rezerve masasına tıkladıysa
     if (desk.status !== 'free') {
       if (desk.status === 'reserved') {
         alert("Bu masa uzaktan ön rezerve edilmiş. Kişi 45 dakika içinde kütüphaneye gelmezse otomatik boşa düşecektir.");
@@ -741,7 +822,17 @@
       return;
     }
 
-    // 3. 6 Saatlik Ceza Kontrolü
+    const hasWifiLock = Boolean(lib.wifiIp);
+    const hasGpsLock = (lib.lat !== null && lib.lng !== null);
+
+    // Kütüphane Wi-Fi ağında değilse ve GPS kilidi varsa ama konum izni verilmemişse uyar
+    if ((hasWifiLock || hasGpsLock) && !isWifiMatched(lib) && !userCoords && !simOutside) {
+      refreshVerification();
+      alert("📍 Masa seçebilmek için kütüphane Wi-Fi ağına bağlanın veya tarayıcınızdan KONUM İZNİ verin.\n\n(WhatsApp içinden açtıysanız sağ üstten 'Tarayıcıda Aç / Chrome / Safari' seçeneğini kullanın.)");
+      return;
+    }
+
+    // 6 Saatlik Ceza Kontrolü
     const penaltyUntil = getPenaltyUntil();
     if (Date.now() < penaltyUntil) {
       const rem = penaltyUntil - Date.now();
@@ -751,14 +842,12 @@
       return;
     }
 
-    // 4. Kullanıcının zaten başka bir masası var mı?
     const existing = findMyDesk();
     if (existing) {
       alert(`Zaten aktif bir masanız var: ${existing.lib.name} - ${existing.desk.name}. Önce mevcut masanızdan çıkış yapmalısınız.`);
       return;
     }
 
-    // 5. Kütüphane içinde mi uzakta mı?
     if (isInsideLib(lib)) {
       desk.status = 'busy';
       desk.ownerId = DEVICE_ID;
@@ -769,10 +858,13 @@
       desk.mealUsed = false;
       saveLibrary(lib);
     } else {
+      const distText = (userCoords && lib.lat !== null)
+        ? `(${Math.round(getDistance(userCoords.lat, userCoords.lng, lib.lat, lib.lng))}m uzaktasınız)`
+        : '(Kütüphane Wi-Fi ağı dışındasınız)';
       const ok = confirm(
-        `📍 Şu anda kütüphane alanı (100m) dışındasınız.\n\n` +
+        `📍 Şu anda kütüphane alanı dışındasınız ${distText}.\n\n` +
         `${desk.name} için 45 dakikalık ÖN REZERVASYON başlatılsın mı?\n\n` +
-        `⚠️ KURAL: 45 dakika içinde kütüphane alanına girmezseniz masanız iptal edilir ve bu cihaz 6 SAAT boyunca masa ayıramaz!`
+        `⚠️ KURAL: 45 dakika içinde kütüphaneye gelmezseniz (veya Wi-Fi ağına bağlanmazsanız) masanız iptal edilir ve bu cihaz 6 SAAT boyunca masa ayıramaz!`
       );
       if (!ok) return;
 
@@ -787,14 +879,14 @@
     }
   }
 
-  // --- KENDİ MASAM İŞLEM MODALI (TEK SEFERLİK KAHVE VE YEMEK MOLASI) ---
+  // --- KENDİ MASAM İŞLEM MODALI ---
   function openMyDeskModal(lib, floor, desk) {
     document.getElementById('myDeskModalTitle').innerText = `${desk.name} (${floor.name})`;
     const desc = document.getElementById('myDeskModalDesc');
     const btns = document.getElementById('myDeskModalButtons');
 
     if (desk.status === 'reserved') {
-      desc.innerText = "Ön rezervasyonunuz aktif. Kütüphane alanına girdiğinizde süre kalkıp oturumunuz başlayacaktır.";
+      desc.innerText = "Ön rezervasyonunuz aktif. Kütüphane alanına girdiğinizde veya kütüphane Wi-Fi ağına bağlandığınızda oturumunuz başlayacaktır.";
       btns.innerHTML = `
         <button class="btn-success" onclick="confirmArrivalManually(); closeMyDeskModal();">📍 Kütüphane Alanına Girdim (Onayla)</button>
         <button class="btn-danger" onclick="leaveMyDeskNow(); closeMyDeskModal();">❌ Rezervasyonu İptal Et</button>
@@ -894,7 +986,6 @@
     for (const lib of libraries) {
       for (const floor of lib.floors) {
         for (const desk of floor.desks) {
-          // 45 dk ön rezervasyon süresi doldu mu?
           if (desk.status === 'reserved' && desk.reservedUntil && now >= desk.reservedUntil) {
             if (desk.ownerId === DEVICE_ID) {
               setPenalty(PENALTY_DURATION_MS);
@@ -903,7 +994,6 @@
             resetDeskFields(desk);
             dirtyLib = lib;
           }
-          // Mola + 2 dk ek süre doldu mu?
           if (desk.status === 'break' && desk.breakUntil && now >= desk.breakUntil + 120000) {
             resetDeskFields(desk);
             dirtyLib = lib;
@@ -914,7 +1004,6 @@
 
     if (dirtyLib) saveLibrary(dirtyLib);
 
-    // Ceza bandı
     const penaltyBanner = document.getElementById('penaltyBanner');
     const penaltyUntil = getPenaltyUntil();
     if (now < penaltyUntil) {
@@ -1107,13 +1196,30 @@
     }
   }
 
+  async function saveLibraryWifiIp() {
+    await fetchPublicIp();
+    if (!userPublicIp) return alert("Ağ IP bilgisi alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.");
+    const lib = getCurrentLib();
+    lib.wifiIp = userPublicIp;
+    saveLibrary(lib);
+    alert(`✅ ${lib.name} için Wi-Fi ağı kaydedildi (${userPublicIp})!\nBu ağa bağlı bilgisayar ve telefonlar doğrudan kütüphane içinde sayılacak.`);
+  }
+
+  function clearLibraryWifiIp() {
+    const lib = getCurrentLib();
+    lib.wifiIp = null;
+    saveLibrary(lib);
+    alert("Wi-Fi ağ kilidi kaldırıldı.");
+  }
+
   function saveLibraryCoordinates() {
-    if (!userCoords) return alert("Konum bilgisi henüz alınamadı. Tarayıcı konum iznini açın.");
+    requestImmediateGeo();
+    if (!userCoords) return alert("GPS konum bilgisi henüz alınamadı. Tarayıcı konum iznini açıp tekrar deneyin.");
     const lib = getCurrentLib();
     lib.lat = userCoords.lat;
     lib.lng = userCoords.lng;
     saveLibrary(lib);
-    alert(`✅ ${lib.name} merkez konumu kaydedildi!`);
+    alert(`✅ ${lib.name} GPS merkez konumu kaydedildi!`);
   }
 
   function clearLibraryCoordinates() {
@@ -1121,7 +1227,7 @@
     lib.lat = null;
     lib.lng = null;
     saveLibrary(lib);
-    alert("Konum kilidi kaldırıldı.");
+    alert("GPS konum kilidi kaldırıldı.");
   }
 
   function addFloorToSelectedLib() {
@@ -1185,7 +1291,7 @@
     }));
 
     const newId = 'lib_' + Date.now();
-    const newLib = { id: newId, name, lat: null, lng: null, floors };
+    const newLib = { id: newId, name, lat: null, lng: null, wifiIp: null, floors };
     selectedLibId = newId;
     document.getElementById('newLibName').value = '';
     saveLibrary(newLib);
@@ -1208,7 +1314,7 @@
     if (!simOutside) checkAutoArrival();
     updateGeoBadge();
     alert(simOutside
-      ? "🧪 Test: Şu an KÜTÜPHANE DIŞINDA (>100m) görünüyorsunuz."
+      ? `🧪 Test: Şu an KÜTÜPHANE DIŞINDA (>${ALLOWED_RADIUS_METERS}m ve Wi-Fi dışı) görünüyorsunuz.`
       : "🧪 Test: Şu an KÜTÜPHANE İÇİNDE görünüyorsunuz.");
   }
 
