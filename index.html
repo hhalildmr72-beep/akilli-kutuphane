@@ -407,14 +407,14 @@
     </div>
 
     <div class="admin-tabs">
-      <button class="admin-tab-btn active" onclick="switchAdminTab('guest', this)">🪪 Misafir Girişi</button>
+      <button class="admin-tab-btn active" onclick="switchAdminTab('guest', this)">🪪 Misafir Girişi & Mola</button>
       <button class="admin-tab-btn" onclick="switchAdminTab('security', this)">📍 Konum & Wi-Fi</button>
       <button class="admin-tab-btn" onclick="switchAdminTab('closing', this)">⏰ Kapanış & Kurallar</button>
       <button class="admin-tab-btn" onclick="switchAdminTab('structure', this)">🏢 Şube & Katlar</button>
       <button class="admin-tab-btn" onclick="switchAdminTab('maintenance', this)">🛠️ Bakım & Test</button>
     </div>
 
-    <!-- Sekme 0: Telefonsuz Öğrenci / Misafir Ataması -->
+    <!-- Sekme 0: Telefonsuz Öğrenci / Misafir Ataması & Mola Yönetimi -->
     <div class="admin-tab-content active" id="tab-guest">
       <div class="admin-grid-2">
         <div class="admin-box">
@@ -436,14 +436,18 @@
 
         <div class="admin-box">
           <div>
-            <h3>🚪 Dolu Masayı Manuel Boşalt (Çıkış Ver)</h3>
-            <p>Masadan ayrılan misafir öğrencinin veya çıkış yapmayı unutan kişinin masasını tek tıkla boşaltın.</p>
-            <div class="admin-row" style="margin-bottom:12px;">
-              <select id="occupiedDeskSelect" style="width:100%;"></select>
+            <h3>☕ Dolu Masalar: Mola & Çıkış İşlemleri</h3>
+            <p>Misafir öğrencilere de normal öğrencilerle aynı şekilde <strong>1 kez kahve (30 dk)</strong> ve <strong>1 kez yemek (1 saat)</strong> molası verebilir, molayı bitirebilir veya masayı boşaltabilirsiniz.</p>
+            <div class="admin-row" style="margin-bottom:10px;">
+              <select id="occupiedDeskSelect" onchange="updateAdminOccupiedDeskButtons()" style="width:100%;"></select>
             </div>
+            <div id="occupiedDeskStatusInfo" style="font-size:0.82rem; font-weight:700; color:#334155; margin-bottom:12px;">-</div>
           </div>
           <div class="admin-row">
-            <button class="btn-danger" onclick="freeSelectedOccupiedDesk()">🚪 Seçili Masayı Boşalt</button>
+            <button class="btn-coffee" id="adminBtnCoffee" onclick="adminStartBreakForSelected('coffee')">☕ 30 Dk Kahve (1/1)</button>
+            <button class="btn-warning" id="adminBtnMeal" onclick="adminStartBreakForSelected('meal')">🍽️ 1 Saat Yemek (1/1)</button>
+            <button class="btn-success" id="adminBtnEndBreak" style="display:none;" onclick="adminEndBreakForSelected()">✅ Molayı Bitir</button>
+            <button class="btn-danger" id="adminBtnFreeDesk" onclick="freeSelectedOccupiedDesk()">🚪 Masayı Boşalt</button>
           </div>
         </div>
       </div>
@@ -623,11 +627,19 @@
   firebase.initializeApp(firebaseConfig);
   const fsDb = firebase.firestore();
 
-  // --- YÖNETİCİ ŞİFRESİ VE SABİTLER ---
-  const ADMIN_PASSWORD = "12876066028";
+  // --- YÖNETİCİ ŞİFRE GÜVENLİĞİ (SHA-256 ÖZET KORUMALI) ---
+  const ADMIN_PASS_HASH = "e2b70ae16760d15eb5c526b9ff37c3fb10b85fe18bc1076b4c3974775cb466ec";
   const ALLOWED_RADIUS_METERS = 200;
   const PENALTY_DURATION_MS = 6 * 60 * 60 * 1000;
   const RESERVE_DURATION_MS = 45 * 60 * 1000;
+
+  async function computeSha256(text) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(text);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  }
 
   // --- CİHAZ PARMAK İZİ ---
   function generateHardwareFingerprint() {
@@ -860,6 +872,37 @@
     fsDb.collection('libraries').doc(lib.id).set(serializeLibrary(lib), { merge: true });
   }
 
+  // --- EŞZAMANLI TIKLAMA ÇAKIŞMASINI ÖNLEYEN ATOMİK İŞLEM (TRANSACTION) ---
+  async function claimDeskTransaction(libId, fIdx, dIdx, deskPayload) {
+    const docRef = fsDb.collection('libraries').doc(libId);
+    try {
+      await fsDb.runTransaction(async (tx) => {
+        const snap = await tx.get(docRef);
+        if (!snap.exists) throw new Error("Şube kaydı bulunamadı.");
+        const data = snap.data();
+        const floors = Array.isArray(data.floors) ? data.floors : [];
+        if (!floors[fIdx] || !floors[fIdx].desks || !floors[fIdx].desks[dIdx]) {
+          throw new Error("Masa bulunamadı.");
+        }
+        const targetDesk = floors[fIdx].desks[dIdx];
+        if (targetDesk.status && targetDesk.status !== 'free') {
+          throw new Error("ALREADY_TAKEN");
+        }
+        Object.assign(targetDesk, deskPayload);
+        tx.update(docRef, { floors });
+      });
+      return true;
+    } catch (err) {
+      if (err && err.message === "ALREADY_TAKEN") {
+        alert("⚠️ Bu masa az önce başka bir öğrenci tarafından alındı! Lütfen başka bir boş masa seçin.");
+      } else {
+        console.error(err);
+        alert("İşlem sırasında bağlantı hatası oluştu, lütfen tekrar deneyin.");
+      }
+      return false;
+    }
+  }
+
   function initRealtime() {
     fsDb.collection('libraries').onSnapshot(snapshot => {
       document.getElementById('connStatus').innerHTML = '<span class="pulse-dot"></span> Canlı Bağlı';
@@ -1077,7 +1120,7 @@
     saveLibrary(mine.lib);
   }
 
-  function onDeskClick(fIdx, dIdx) {
+  async function onDeskClick(fIdx, dIdx) {
     const lib = getCurrentLib();
     if (!lib || !lib.floors[fIdx] || !lib.floors[fIdx].desks[dIdx]) return;
 
@@ -1131,16 +1174,17 @@
     }
 
     if (isInsideLib(lib)) {
-      desk.status = 'busy';
-      desk.ownerId = USER_ID;
-      desk.ownerHwId = HW_ID;
-      desk.guestName = null;
-      desk.reservedUntil = null;
-      desk.breakType = null;
-      desk.breakUntil = null;
-      desk.coffeeUsed = false;
-      desk.mealUsed = false;
-      saveLibrary(lib);
+      await claimDeskTransaction(lib.id, fIdx, dIdx, {
+        status: 'busy',
+        ownerId: USER_ID,
+        ownerHwId: HW_ID,
+        guestName: null,
+        reservedUntil: null,
+        breakType: null,
+        breakUntil: null,
+        coffeeUsed: false,
+        mealUsed: false
+      });
     } else {
       const distText = (userCoords && lib.lat !== null)
         ? `(${Math.round(getDistance(userCoords.lat, userCoords.lng, lib.lat, lib.lng))}m uzaktasınız)`
@@ -1152,16 +1196,17 @@
       );
       if (!ok) return;
 
-      desk.status = 'reserved';
-      desk.ownerId = USER_ID;
-      desk.ownerHwId = HW_ID;
-      desk.guestName = null;
-      desk.reservedUntil = Date.now() + RESERVE_DURATION_MS;
-      desk.breakType = null;
-      desk.breakUntil = null;
-      desk.coffeeUsed = false;
-      desk.mealUsed = false;
-      saveLibrary(lib);
+      await claimDeskTransaction(lib.id, fIdx, dIdx, {
+        status: 'reserved',
+        ownerId: USER_ID,
+        ownerHwId: HW_ID,
+        guestName: null,
+        reservedUntil: Date.now() + RESERVE_DURATION_MS,
+        breakType: null,
+        breakUntil: null,
+        coffeeUsed: false,
+        mealUsed: false
+      });
     }
   }
 
@@ -1387,7 +1432,7 @@
 
   setInterval(updateTimers, 1000);
 
-  // --- YÖNETİCİ MİSAFİR & DOLU MASA SEÇİCİLERİ ---
+  // --- YÖNETİCİ MİSAFİR & DOLU MASA MOLA/ÇIKIŞ YÖNETİMİ ---
   function refreshAdminGuestSelectors() {
     const lib = getCurrentLib();
     if (!lib) return;
@@ -1402,17 +1447,115 @@
 
     const occSel = document.getElementById('occupiedDeskSelect');
     if (occSel) {
+      const prevOcc = occSel.value;
       const items = [];
       lib.floors.forEach((f, fIdx) => {
         f.desks.forEach((d, dIdx) => {
           if (d.status !== 'free') {
             const label = d.guestName ? `🪪 ${d.guestName}` : (d.ownerId || 'Öğrenci');
-            items.push(`<option value="${fIdx}:${dIdx}">${f.name} - ${d.name} (${label})</option>`);
+            const st = d.status === 'break'
+              ? (d.breakType === 'coffee' ? ' [☕ Kahve Molası]' : ' [🍽️ Yemek Molası]')
+              : (d.status === 'reserved' ? ' [⏳ Ön Rezerve]' : '');
+            items.push(`<option value="${fIdx}:${dIdx}">${f.name} - ${d.name} (${label})${st}</option>`);
           }
         });
       });
       occSel.innerHTML = items.length ? items.join('') : '<option value="">Şu an dolu masa yok</option>';
+      if (prevOcc && items.some(opt => opt.includes(`value="${prevOcc}"`))) {
+        occSel.value = prevOcc;
+      }
+      updateAdminOccupiedDeskButtons();
     }
+  }
+
+  function updateAdminOccupiedDeskButtons() {
+    const lib = getCurrentLib();
+    const occSel = document.getElementById('occupiedDeskSelect');
+    const infoEl = document.getElementById('occupiedDeskStatusInfo');
+    const btnCoffee = document.getElementById('adminBtnCoffee');
+    const btnMeal = document.getElementById('adminBtnMeal');
+    const btnEndBreak = document.getElementById('adminBtnEndBreak');
+    const btnFree = document.getElementById('adminBtnFreeDesk');
+    if (!lib || !occSel || !infoEl) return;
+
+    const val = occSel.value;
+    if (!val || !val.includes(':')) {
+      infoEl.innerText = 'Aktif dolu masa bulunmuyor.';
+      btnCoffee.disabled = true;
+      btnMeal.disabled = true;
+      btnEndBreak.style.display = 'none';
+      btnFree.disabled = true;
+      return;
+    }
+
+    const [fIdx, dIdx] = val.split(':').map(Number);
+    const desk = lib.floors[fIdx] && lib.floors[fIdx].desks[dIdx];
+    if (!desk) return;
+
+    btnFree.disabled = false;
+    btnCoffee.innerText = desk.coffeeUsed ? '☕ Kahve Kullanıldı (0/1)' : '☕ 30 Dk Kahve (1/1)';
+    btnMeal.innerText = desk.mealUsed ? '🍽️ Yemek Kullanıldı (0/1)' : '🍽️ 1 Saat Yemek (1/1)';
+
+    if (desk.status === 'break') {
+      const rem = desk.breakUntil ? formatDuration(desk.breakUntil - Date.now()) : '00:00';
+      infoEl.innerText = `Durum: ${desk.breakType === 'coffee' ? '☕ Kahve Molasında' : '🍽️ Yemek Molasında'} (Kalan: ${rem})`;
+      btnCoffee.disabled = true;
+      btnMeal.disabled = true;
+      btnEndBreak.style.display = 'inline-block';
+    } else if (desk.status === 'reserved') {
+      infoEl.innerText = 'Durum: ⏳ Ön Rezervasyon Bekleniyor';
+      btnCoffee.disabled = true;
+      btnMeal.disabled = true;
+      btnEndBreak.style.display = 'none';
+    } else {
+      infoEl.innerText = `Durum: Masada Aktif | Kalan Haklar: Kahve (${desk.coffeeUsed ? '0' : '1'}/1), Yemek (${desk.mealUsed ? '0' : '1'}/1)`;
+      btnCoffee.disabled = desk.coffeeUsed;
+      btnMeal.disabled = desk.mealUsed;
+      btnEndBreak.style.display = 'none';
+    }
+  }
+
+  function adminStartBreakForSelected(type) {
+    const lib = getCurrentLib();
+    const val = document.getElementById('occupiedDeskSelect').value;
+    if (!val || !val.includes(':')) return;
+
+    const [fIdx, dIdx] = val.split(':').map(Number);
+    const desk = lib.floors[fIdx] && lib.floors[fIdx].desks[dIdx];
+    if (!desk || desk.status !== 'busy') return alert("Mola sadece masada aktif oturan kişi için başlatılabilir.");
+
+    if (type === 'coffee') {
+      if (desk.coffeeUsed) return alert("Bu masanın kahve molası hakkı (1/1) zaten kullanılmış.");
+      desk.coffeeUsed = true;
+      desk.status = 'break';
+      desk.breakType = 'coffee';
+      desk.breakUntil = Date.now() + 30 * 60 * 1000;
+    } else if (type === 'meal') {
+      if (desk.mealUsed) return alert("Bu masanın yemek molası hakkı (1/1) zaten kullanılmış.");
+      desk.mealUsed = true;
+      desk.status = 'break';
+      desk.breakType = 'meal';
+      desk.breakUntil = Date.now() + 60 * 60 * 1000;
+    }
+
+    saveLibrary(lib);
+    alert(`✅ ${desk.name} için ${type === 'coffee' ? '30 dakikalık kahve' : '1 saatlik yemek'} molası başlatıldı.`);
+  }
+
+  function adminEndBreakForSelected() {
+    const lib = getCurrentLib();
+    const val = document.getElementById('occupiedDeskSelect').value;
+    if (!val || !val.includes(':')) return;
+
+    const [fIdx, dIdx] = val.split(':').map(Number);
+    const desk = lib.floors[fIdx] && lib.floors[fIdx].desks[dIdx];
+    if (!desk || desk.status !== 'break') return;
+
+    desk.status = 'busy';
+    desk.breakType = null;
+    desk.breakUntil = null;
+    saveLibrary(lib);
+    alert(`✅ ${desk.name} molası sonlandırıldı, öğrenci masaya döndü olarak işaretlendi.`);
   }
 
   function populateGuestDeskSelect() {
@@ -1434,7 +1577,7 @@
       : '<option value="">Bu katta boş masa yok</option>';
   }
 
-  function assignGuestToDesk() {
+  async function assignGuestToDesk() {
     const lib = getCurrentLib();
     const fIdx = parseInt(document.getElementById('guestFloorSelect').value, 10);
     const dIdx = parseInt(document.getElementById('guestDeskSelect').value, 10);
@@ -1447,24 +1590,22 @@
       return alert("Lütfen öğrenci adını veya misafir kart numarasını yazın.");
     }
 
-    const desk = lib.floors[fIdx].desks[dIdx];
-    if (desk.status !== 'free') {
-      return alert("Seçilen masa az önce doldu, lütfen başka bir masa seçin.");
+    const ok = await claimDeskTransaction(lib.id, fIdx, dIdx, {
+      status: 'busy',
+      ownerId: 'GUEST_' + Date.now(),
+      ownerHwId: null,
+      guestName: guestLabel,
+      reservedUntil: null,
+      breakType: null,
+      breakUntil: null,
+      coffeeUsed: false,
+      mealUsed: false
+    });
+
+    if (ok) {
+      document.getElementById('guestLabelInput').value = '';
+      alert(`✅ ${lib.floors[fIdx].name} - ${lib.floors[fIdx].desks[dIdx].name}, "${guestLabel}" adına tanımlandı!`);
     }
-
-    desk.status = 'busy';
-    desk.ownerId = 'GUEST_' + Date.now();
-    desk.ownerHwId = null;
-    desk.guestName = guestLabel;
-    desk.reservedUntil = null;
-    desk.breakType = null;
-    desk.breakUntil = null;
-    desk.coffeeUsed = false;
-    desk.mealUsed = false;
-
-    document.getElementById('guestLabelInput').value = '';
-    saveLibrary(lib);
-    alert(`✅ ${lib.floors[fIdx].name} - ${desk.name}, "${guestLabel}" adına tanımlandı!`);
   }
 
   function freeSelectedOccupiedDesk() {
@@ -1551,7 +1692,7 @@
           subText = isMine ? 'Mola / Çıkış İçin Tıkla' : (d.guestName ? 'Danışma Kaydı' : 'Kullanımda');
         } else if (d.status === 'break') {
           icon = d.breakType === 'coffee' ? '☕' : '🍽️';
-          statusText = isMine ? 'Moladasınız' : 'Molada';
+          statusText = isMine ? 'Moladasınız' : (d.guestName ? `${d.guestName} (Molada)` : 'Molada');
           subText = d.breakType === 'coffee' ? 'Kahve Molası' : 'Yemek Molası';
         }
 
@@ -1611,8 +1752,10 @@
   function closeAdminAuthModal() {
     document.getElementById('adminAuthModal').style.display = 'none';
   }
-  function verifyAdminPass() {
-    if (document.getElementById('adminPassInput').value === ADMIN_PASSWORD) {
+  async function verifyAdminPass() {
+    const entered = document.getElementById('adminPassInput').value;
+    const enteredHash = await computeSha256(entered);
+    if (enteredHash === ADMIN_PASS_HASH) {
       closeAdminAuthModal();
       switchView('admin');
     } else {
