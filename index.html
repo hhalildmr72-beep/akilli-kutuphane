@@ -258,7 +258,7 @@
       backdrop-filter: blur(4px); z-index: 999; align-items: center; justify-content: center; padding: 20px;
     }
     .modal-box {
-      background: white; border-radius: 20px; padding: 28px; max-width: 420px; width: 100%;
+      background: white; border-radius: 20px; padding: 28px; max-width: 400px; width: 100%;
       text-align: center; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
     }
     .modal-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
@@ -271,7 +271,7 @@
     <div class="brand-icon">🏛️</div>
     <div>
       <h1>Akıllı Kütüphane Sistemi</h1>
-      <span>45 Dk Ön Rezervasyon, Konum Korumalı & Tek Mola Haklı Platform</span>
+      <span>Yüksek Kapasiteli Kat & Konum Korumalı Masa Platformu</span>
     </div>
   </div>
   <div class="nav-btns">
@@ -369,11 +369,7 @@
   <!-- Öğrenci Görünümü -->
   <div class="dashboard-card" id="studentView">
     <h2 style="margin:0 0 6px; font-size:1.25rem; font-weight:800;">Kat & Masa Yerleşim Planı</h2>
-    <p style="margin:0 0 16px; color:var(--muted); font-size:0.9rem;">
-      • <strong>Kütüphanedeyseniz:</strong> Boş (yeşil) masaya tıklayıp hemen oturabilirsiniz.<br>
-      • <strong>Uzaktaysanız:</strong> Boş masaya tıklayıp <strong>45 dk ön rezervasyon</strong> yapabilirsiniz (45 dk içinde kütüphane alanına girmezseniz cihazınız <strong>6 saat</strong> ceza alır).<br>
-      • <strong>Mola Kuralı:</strong> Her oturumda yalnızca <strong>1 kahve (30 dk)</strong> ve <strong>1 yemek (60 dk)</strong> molası hakkınız vardır.
-    </p>
+    <p style="margin:0 0 16px; color:var(--muted); font-size:0.9rem;">Kütüphane içindeyken boş (yeşil) masalara tıklayarak rezerve edebilir, uzaktayken <strong>45 dk ön rezervasyon</strong> alabilir, kendi masanıza tıklayarak <strong>1 kez kahve (30 dk)</strong> ve <strong>1 kez yemek (1 saat)</strong> molası verebilir veya çıkış yapabilirsiniz.</p>
     
     <div class="floor-tabs" id="floorTabs"></div>
     <div id="desksContainer"></div>
@@ -382,14 +378,14 @@
   <!-- Yönetici Paneli -->
   <div class="dashboard-card admin-panel" id="adminView">
     <h2 style="margin:0 0 6px; font-size:1.25rem; font-weight:800;">⚙️ Kütüphane & Kat Yönetim Paneli</h2>
-    <p style="margin:0 0 18px; color:var(--muted); font-size:0.9rem;">Şube konum sınırını belirleyebilir, katları yönetebilir veya test simülasyonlarını çalıştırabilirsiniz.</p>
+    <p style="margin:0 0 18px; color:var(--muted); font-size:0.9rem;">Şube konum kilidi ekleyebilir, katları yönetebilir veya masaları sıfırlayabilirsiniz.</p>
 
     <div class="admin-box">
-      <h3>📍 Şube Konum Merkezi (100m Alan Algılama)</h3>
-      <p style="margin:0 0 12px; font-size:0.84rem; color:var(--muted);" id="libGeoInfoText">Şube konumu ayarlıysa, 100m dışındakiler 45 dk ön rezervasyon alır ve içeri girince oturumları otomatik onaylanır.</p>
+      <h3>📍 Uzaktan Rezervasyon Engeli (Şube Konum Kilidi)</h3>
+      <p style="margin:0 0 12px; font-size:0.84rem; color:var(--muted);" id="libGeoInfoText">Şube konumu ayarlıysa, 100m dışındakiler 45 dk ön rezervasyon alır; kütüphane alanına girdiklerinde süre kalkar, gelmezlerse 6 saat ceza alırlar.</p>
       <div class="admin-row">
-        <button class="btn-success" onclick="saveLibraryCoordinates()">📌 Şube Konumunu Şu Anki Yerim Yap</button>
-        <button class="btn-secondary" onclick="clearLibraryCoordinates()">🔓 Konum Sınırını Kaldır</button>
+        <button class="btn-success" onclick="saveLibraryCoordinates()">📌 Şube Konumunu Şu Anki Yerim Yap (100m Kilidi Aç)</button>
+        <button class="btn-secondary" onclick="clearLibraryCoordinates()">🔓 Konum Kilidini Kaldır</button>
       </div>
     </div>
 
@@ -397,13 +393,13 @@
       <h3>🏢 Seçili Şubeye Kat Ekle / Düzenle</h3>
       <div class="admin-row" style="margin-bottom:12px;">
         <input type="text" id="newFloorName" placeholder="Kat Adı (Örn: 1. Kat, 2. Kat - Sessiz Salon)" style="min-width:240px;" />
-        <input type="number" id="newFloorDeskCount" placeholder="Masa Sayısı" value="12" min="1" max="500" style="width:140px;" />
-        <button class="btn-primary" onclick="addFloorToSelectedLib()">+ Kat Ekle</button>
+        <input type="number" id="newFloorDeskCount" placeholder="Bu Kattaki Masa Sayısı" value="12" min="1" max="500" style="width:170px;" />
+        <button class="btn-primary" onclick="addFloorToSelectedLib()">+ Bu Şubeye Kat Ekle</button>
       </div>
       <div class="admin-row">
         <label style="font-size:0.88rem; font-weight:700; color:var(--muted);">Mevcut Kat İşlemi:</label>
         <select id="adminFloorSelect"></select>
-        <button class="btn-warning" onclick="resetSelectedFloorDesks()">🔄 Seçili Katı Boşalt</button>
+        <button class="btn-warning" onclick="resetSelectedFloorDesks()">🔄 Seçili Katın Masalarını Boşalt</button>
         <button class="btn-dark-danger" onclick="deleteSelectedFloor()">🗑️ Seçili Katı Sil</button>
       </div>
     </div>
@@ -411,20 +407,20 @@
     <div class="admin-box">
       <h3>🏛️ Yeni Şube Oluştur / Şube Sil</h3>
       <div class="admin-row">
-        <input type="text" id="newLibName" placeholder="Yeni Şube Adı" style="min-width:220px;" />
-        <input type="number" id="newLibFloorCount" placeholder="Kat Sayısı" value="3" min="1" max="15" style="width:120px;" />
-        <input type="number" id="newLibDeskPerFloor" placeholder="Kat Başı Masa" value="20" min="1" max="500" style="width:130px;" />
+        <input type="text" id="newLibName" placeholder="Yeni Şube Adı (Örn: Şehit Aybüke Kütüphanesi)" style="min-width:230px;" />
+        <input type="number" id="newLibFloorCount" placeholder="Kat Sayısı" value="4" min="1" max="15" style="width:130px;" />
+        <input type="number" id="newLibDeskPerFloor" placeholder="Kat Başı Masa" value="25" min="1" max="500" style="width:140px;" />
         <button class="btn-success" onclick="addLibrary()">+ Şube Oluştur</button>
-        <button class="btn-dark-danger" onclick="deleteSelectedLibrary()">🗑️ Şubeyi Sil</button>
+        <button class="btn-dark-danger" onclick="deleteSelectedLibrary()">🗑️ Seçili Şubeyi Sil</button>
       </div>
     </div>
 
     <div class="admin-box" style="margin-bottom:0;">
       <h3>🛠️ Hızlı Bakım & Test Kontrolleri</h3>
       <div class="admin-row">
-        <button class="btn-danger" onclick="resetAllDesks()">🔄 Tüm Katların Masalarını Boşalt</button>
-        <button class="btn-primary" onclick="toggleGeoSim()">🧪 Test: Kütüphane İçi / Dışı Konum Değiştir</button>
-        <button class="btn-warning" onclick="fastForwardTimers()">⚡ Test: Aktif Sayacı 5 Saniyeye İndir</button>
+        <button class="btn-danger" onclick="resetAllDesks()">🔄 Şubedeki TÜM Katların Masalarını Boşalt</button>
+        <button class="btn-primary" onclick="toggleGeoSim()">🧪 Test: 100m Konum Uyarısını Aç/Kapat</button>
+        <button class="btn-warning" onclick="fastForwardMyBreak()">⚡ Test: Aktif Sayacı 5 Saniyeye İndir</button>
         <button class="btn-secondary" onclick="clearMyPenalty()">🔓 Test: Cihaz Cezamı Kaldır</button>
       </div>
     </div>
@@ -436,7 +432,7 @@
   <div class="modal-box" onclick="event.stopPropagation()">
     <div style="font-size:2.4rem; margin-bottom:6px;">🔐</div>
     <h3 style="margin:0 0 6px; font-weight:800;">Yönetim Paneli Girişi</h3>
-    <p style="margin:0 0 14px; color:var(--muted); font-size:0.9rem;">Devam etmek için yönetici şifresini giriniz (Varsayılan: 1234):</p>
+    <p style="margin:0 0 14px; color:var(--muted); font-size:0.9rem;">Devam etmek için yönetici şifresini giriniz:</p>
     <input type="password" id="adminPassInput" placeholder="Yönetici Şifresi" style="width:100%; text-align:center;" onkeydown="if(event.key==='Enter') verifyAdminPass()" />
     <div class="modal-actions">
       <button class="btn-primary" onclick="verifyAdminPass()">Giriş Yap</button>
@@ -461,7 +457,7 @@
     <div style="font-size:2.4rem; margin-bottom:6px;">📱</div>
     <h3 style="margin:0 0 6px; font-weight:800;">Kütüphane Hızlı Giriş QR</h3>
     <p style="margin:0 0 14px; color:var(--muted); font-size:0.88rem;">Masalardaki karekodu okutarak doğrudan sisteme erişebilirsiniz.</p>
-    <img id="qrImage" src="" alt="QR Kod" style="width:200px; height:200px; border-radius:12px; border:1px solid #e2e8f0; padding:8px;" />
+    <img id="qrImage" src="" alt="QR Kod" style="width:220px; height:220px; border-radius:12px; border:1px solid #e2e8f0; padding:8px;" />
     <div class="modal-actions">
       <button class="btn-secondary" onclick="closeQrModal()">Kapat</button>
     </div>
@@ -481,98 +477,147 @@
   };
 
   firebase.initializeApp(firebaseConfig);
-  const db = firebase.firestore();
+  const fsDb = firebase.firestore();
 
-  // --- CİHAZ KİMLİĞİ & CEZA YÖNETİMİ ---
-  let DEVICE_ID = localStorage.getItem('lib_device_id');
+  // --- YÖNETİCİ ŞİFRESİ VE CİHAZ KİMLİĞİ ---
+  const ADMIN_PASSWORD = "12876066028";
+  const PENALTY_DURATION_MS = 6 * 60 * 60 * 1000; // 6 Saat Ceza
+  const RESERVE_DURATION_MS = 45 * 60 * 1000;     // 45 Dakika Varış Süresi
+
+  let DEVICE_ID = localStorage.getItem('smart_lib_device_id');
   if (!DEVICE_ID) {
     DEVICE_ID = 'dev_' + Math.random().toString(36).substring(2, 12) + '_' + Date.now();
-    localStorage.setItem('lib_device_id', DEVICE_ID);
+    localStorage.setItem('smart_lib_device_id', DEVICE_ID);
   }
-
-  const PENALTY_DURATION_MS = 6 * 60 * 60 * 1000; // 6 Saat
-  const RESERVE_DURATION_MS = 45 * 60 * 1000;     // 45 Dakika
-  const ADMIN_PASS = "1234";
 
   function getPenaltyUntil() {
-    return parseInt(localStorage.getItem('lib_penalty_until') || '0', 10);
+    return parseInt(localStorage.getItem('smart_lib_penalty_until') || '0', 10);
   }
   function setPenalty(ms) {
-    localStorage.setItem('lib_penalty_until', String(Date.now() + ms));
+    localStorage.setItem('smart_lib_penalty_until', String(Date.now() + ms));
   }
   function clearMyPenalty() {
-    localStorage.removeItem('lib_penalty_until');
+    localStorage.removeItem('smart_lib_penalty_until');
     alert("Cihaz cezası kaldırıldı.");
-    updateAllTimers();
+    updateTimers();
   }
 
-  // --- VARSAYILAN VERİ YAPISI ---
+  // --- DURUM DEĞİŞKENLERİ ---
   let libraries = [];
   let selectedLibId = null;
-  let selectedFloorId = 'ALL';
+  let selectedFloorIdx = 'ALL';
   let userCoords = null;
-  let simulatedOutside = false;
-  let geoOutSeconds = 0;
+  let simOutside = false;
+  let geoLeaveSeconds = 0;
 
-  function createDefaultData() {
-    const createDesks = (prefix, count) => Array.from({ length: count }, (_, i) => ({
-      id: `${prefix}_${i + 1}`,
-      name: `${prefix}-${i + 1}`,
-      status: 'free',
-      ownerId: null,
-      reservedUntil: null,
-      breakType: null,
-      breakUntil: null,
-      coffeeUsed: false,
-      mealUsed: false
-    }));
+  // --- MEVCUT FIRESTORE VERİSİNİ GÜVENLİ NORMALİZE ETME ---
+  // Eski kayıtlı şubelerdeki masa isimlerini ve yapılarını bozmadan okur
+  function normalizeLibrary(docId, raw) {
+    const floorsRaw = Array.isArray(raw.floors) ? raw.floors : [];
+    const floors = floorsRaw.map((f, fIdx) => {
+      const desksRaw = Array.isArray(f.desks) ? f.desks : [];
+      const desks = desksRaw.map((d, dIdx) => ({
+        deskKey: d.id || d.deskId || `desk_${fIdx}_${dIdx}`,
+        name: d.name || `Masa ${dIdx + 1}`,
+        status: d.status || 'free',
+        ownerId: d.ownerId || d.userId || null,
+        reservedUntil: d.reservedUntil || null,
+        breakType: d.breakType || null,
+        breakUntil: d.breakUntil || null,
+        coffeeUsed: Boolean(d.coffeeUsed),
+        mealUsed: Boolean(d.mealUsed)
+      }));
+      return {
+        floorKey: f.id || f.floorId || `floor_${fIdx}`,
+        name: f.name || `${fIdx + 1}. Kat`,
+        desks
+      };
+    });
 
-    return [
-      {
-        id: 'lib_merkez',
-        name: 'Merkez Halk Kütüphanesi',
-        lat: null,
-        lng: null,
-        floors: [
-          { id: 'f1', name: 'Zemin Kat - Genel Salon', desks: createDesks('Z', 12) },
-          { id: 'f2', name: '1. Kat - Sessiz Çalışma', desks: createDesks('1K', 12) }
-        ]
-      }
-    ];
+    return {
+      id: docId,
+      name: raw.name || 'Kütüphane Şubesi',
+      lat: typeof raw.lat === 'number' ? raw.lat : null,
+      lng: typeof raw.lng === 'number' ? raw.lng : null,
+      floors
+    };
   }
 
-  // --- CLOUD FIRESTORE CANLI SENKRONİZASYON ---
-  function initStorage() {
-    document.getElementById('connStatus').innerHTML = '<span class="pulse-dot"></span> Canlı Bulut Bağlı';
-    db.collection('libraries').onSnapshot(snapshot => {
+  function serializeLibrary(lib) {
+    return {
+      name: lib.name,
+      lat: lib.lat,
+      lng: lib.lng,
+      floors: lib.floors.map(f => ({
+        id: f.floorKey,
+        name: f.name,
+        desks: f.desks.map(d => ({
+          id: d.deskKey,
+          name: d.name,
+          status: d.status,
+          ownerId: d.ownerId,
+          reservedUntil: d.reservedUntil,
+          breakType: d.breakType,
+          breakUntil: d.breakUntil,
+          coffeeUsed: d.coffeeUsed,
+          mealUsed: d.mealUsed
+        }))
+      }))
+    };
+  }
+
+  function saveLibrary(lib) {
+    if (!lib) return;
+    fsDb.collection('libraries').doc(lib.id).set(serializeLibrary(lib), { merge: true });
+  }
+
+  function initRealtime() {
+    fsDb.collection('libraries').onSnapshot(snapshot => {
+      document.getElementById('connStatus').innerHTML = '<span class="pulse-dot"></span> Canlı Bağlı';
       if (snapshot.empty) {
-        const def = createDefaultData();
-        def.forEach(lib => db.collection('libraries').doc(lib.id).set(lib));
-      } else {
-        libraries = snapshot.docs.map(d => d.data());
-        if (!selectedLibId || !libraries.some(l => l.id === selectedLibId)) {
-          selectedLibId = libraries[0].id;
-        }
-        renderAll();
+        const defaultLib = {
+          name: 'Merkez Kütüphanesi',
+          lat: null,
+          lng: null,
+          floors: [
+            {
+              id: 'kat_1',
+              name: '1. Kat',
+              desks: Array.from({ length: 12 }, (_, i) => ({
+                id: `m_${i + 1}`,
+                name: `Masa ${i + 1}`,
+                status: 'free',
+                ownerId: null,
+                reservedUntil: null,
+                breakType: null,
+                breakUntil: null,
+                coffeeUsed: false,
+                mealUsed: false
+              }))
+            }
+          ]
+        };
+        fsDb.collection('libraries').doc('merkez_lib').set(defaultLib);
+        return;
       }
+
+      libraries = snapshot.docs.map(doc => normalizeLibrary(doc.id, doc.data()));
+      if (!selectedLibId || !libraries.some(l => l.id === selectedLibId)) {
+        selectedLibId = libraries[0].id;
+      }
+      renderUI();
     }, err => {
       document.getElementById('connStatus').innerHTML = '⚠️ Bağlantı Hatası';
       console.error(err);
     });
   }
 
-  function saveData(updatedLib) {
-    if (updatedLib) {
-      db.collection('libraries').doc(updatedLib.id).set(updatedLib);
-    }
-  }
-
-  function getSelectedLib() {
+  function getCurrentLib() {
     return libraries.find(l => l.id === selectedLibId) || libraries[0];
   }
 
-  // --- KONUM (GPS) VE MESAFE HESABI ---
-  function getDistanceMeters(lat1, lon1, lat2, lon2) {
+  // --- KONUM (GPS) HESAPLAMALARI ---
+  function getDistance(lat1, lon1, lat2, lon2) {
     const R = 6371e3;
     const p1 = lat1 * Math.PI / 180;
     const p2 = lat2 * Math.PI / 180;
@@ -583,22 +628,21 @@
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
-  function isUserInsideLibrary(lib) {
-    if (simulatedOutside) return false;
+  function isInsideLib(lib) {
+    if (simOutside) return false;
     if (!lib || lib.lat === null || lib.lng === null) return true;
     if (!userCoords) return false;
-    const dist = getDistanceMeters(userCoords.lat, userCoords.lng, lib.lat, lib.lng);
-    return dist <= 100;
+    return getDistance(userCoords.lat, userCoords.lng, lib.lat, lib.lng) <= 100;
   }
 
-  function startGeoTracking() {
+  function startGeo() {
     if (!navigator.geolocation) {
-      document.getElementById('geoStatus').innerText = '📍 GPS Desteklenmiyor';
+      document.getElementById('geoStatus').innerText = '📍 Konum Desteklenmiyor';
       return;
     }
     navigator.geolocation.watchPosition(pos => {
       userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      checkArrivalAutoConfirm();
+      checkAutoArrival();
       updateGeoBadge();
     }, () => {
       document.getElementById('geoStatus').innerText = '📍 Konum İzni Kapalı (Uzaktan Mod)';
@@ -606,17 +650,17 @@
   }
 
   function updateGeoBadge() {
-    const lib = getSelectedLib();
+    const lib = getCurrentLib();
     const el = document.getElementById('geoStatus');
     if (!lib) return;
 
-    if (simulatedOutside) {
-      el.innerText = '🧪 Simülasyon: Kütüphane Dışı (>100m)';
+    if (simOutside) {
+      el.innerText = '🧪 Test: Kütüphane Dışı (>100m)';
       el.style.background = '#fef2f2'; el.style.color = '#991b1b';
       return;
     }
     if (lib.lat === null || lib.lng === null) {
-      el.innerText = '📍 Konum Sınırı Serbest (Kütüphane İçi)';
+      el.innerText = '📍 Konum Kilidi Yok (Kütüphane İçi)';
       el.style.background = '#eff6ff'; el.style.color = '#1d4ed8';
       return;
     }
@@ -624,7 +668,7 @@
       el.innerText = '📍 Konum Bekleniyor (Uzaktan)';
       return;
     }
-    const dist = Math.round(getDistanceMeters(userCoords.lat, userCoords.lng, lib.lat, lib.lng));
+    const dist = Math.round(getDistance(userCoords.lat, userCoords.lng, lib.lat, lib.lng));
     if (dist <= 100) {
       el.innerText = `📍 Kütüphane İçindesiniz (${dist}m)`;
       el.style.background = '#ecfdf5'; el.style.color = '#065f46';
@@ -634,51 +678,60 @@
     }
   }
 
-  // --- KULLANICI MASA BULUCU ---
+  // --- KULLANICI MASA KONTROLÜ ---
   function findMyDesk() {
     for (const lib of libraries) {
-      for (const floor of lib.floors) {
-        const desk = floor.desks.find(d => d.ownerId === DEVICE_ID && d.status !== 'free');
-        if (desk) return { lib, floor, desk };
+      for (let fIdx = 0; fIdx < lib.floors.length; fIdx++) {
+        const floor = lib.floors[fIdx];
+        for (let dIdx = 0; dIdx < floor.desks.length; dIdx++) {
+          const desk = floor.desks[dIdx];
+          if (desk.ownerId === DEVICE_ID && desk.status !== 'free') {
+            return { lib, floor, desk, fIdx, dIdx };
+          }
+        }
       }
     }
     return null;
   }
 
-  // Kütüphane alanına (100m içine) girildiğinde 45 dk ön rezervasyonu otomatik aktif oturuma çevir
-  function checkArrivalAutoConfirm() {
+  // Kütüphane konumuna (100m içine) girildiğinde 45 dk ön rezervasyonu otomatik aktif oturuma çevir
+  function checkAutoArrival() {
     const mine = findMyDesk();
     if (!mine) return;
-    if (mine.desk.status === 'reserved' && isUserInsideLibrary(mine.lib)) {
+    if (mine.desk.status === 'reserved' && isInsideLib(mine.lib)) {
       mine.desk.status = 'busy';
       mine.desk.reservedUntil = null;
-      saveData(mine.lib);
+      saveLibrary(mine.lib);
     }
   }
 
   function confirmArrivalManually() {
     const mine = findMyDesk();
     if (!mine || mine.desk.status !== 'reserved') return;
-    if (!isUserInsideLibrary(mine.lib)) {
-      alert("Henüz kütüphane konum sınırına (100m içine) girmediniz! Konumunuz algılandığında otomatik onaylanacaktır.");
+    if (!isInsideLib(mine.lib)) {
+      alert("Henüz kütüphane alanına (100m içine) girmediniz! Konumunuz algılandığında otomatik onaylanacaktır.");
       return;
     }
     mine.desk.status = 'busy';
     mine.desk.reservedUntil = null;
-    saveData(mine.lib);
+    saveLibrary(mine.lib);
   }
 
-  // --- MASA TIKLAMA VE REZERVASYON MANTIĞI ---
-  function handleDeskClick(floorId, deskId) {
-    const lib = getSelectedLib();
-    const floor = lib.floors.find(f => f.id === floorId);
-    const desk = floor.desks.find(d => d.id === deskId);
+  // --- MASA TIKLAMA İŞLEMİ (İNDEKS BAZLI - %100 GARANTİ ÇALIŞIR) ---
+  function onDeskClick(fIdx, dIdx) {
+    const lib = getCurrentLib();
+    if (!lib || !lib.floors[fIdx] || !lib.floors[fIdx].desks[dIdx]) return;
 
+    const floor = lib.floors[fIdx];
+    const desk = floor.desks[dIdx];
+
+    // 1. Kendi masasına tıkladıysa
     if (desk.ownerId === DEVICE_ID && desk.status !== 'free') {
       openMyDeskModal(lib, floor, desk);
       return;
     }
 
+    // 2. Başkasının dolu/rezerve masasına tıkladıysa
     if (desk.status !== 'free') {
       if (desk.status === 'reserved') {
         alert("Bu masa uzaktan ön rezerve edilmiş. Kişi 45 dakika içinde kütüphaneye gelmezse otomatik boşa düşecektir.");
@@ -688,25 +741,25 @@
       return;
     }
 
-    // 6 Saatlik Ceza Kontrolü
+    // 3. 6 Saatlik Ceza Kontrolü
     const penaltyUntil = getPenaltyUntil();
     if (Date.now() < penaltyUntil) {
-      const remMs = penaltyUntil - Date.now();
-      const hrs = Math.floor(remMs / 3600000);
-      const mins = Math.floor((remMs % 3600000) / 60000);
+      const rem = penaltyUntil - Date.now();
+      const hrs = Math.floor(rem / 3600000);
+      const mins = Math.floor((rem % 3600000) / 60000);
       alert(`⛔ Ceza Süreniz Devam Ediyor!\nÖnceki ön rezervasyonunuza 45 dk içinde gelmediğiniz için ${hrs} saat ${mins} dakika daha masa ayıramazsınız.`);
       return;
     }
 
-    // Aktif Başka Masa Kontrolü
+    // 4. Kullanıcının zaten başka bir masası var mı?
     const existing = findMyDesk();
     if (existing) {
       alert(`Zaten aktif bir masanız var: ${existing.lib.name} - ${existing.desk.name}. Önce mevcut masanızdan çıkış yapmalısınız.`);
       return;
     }
 
-    const inside = isUserInsideLibrary(lib);
-    if (inside) {
+    // 5. Kütüphane içinde mi uzakta mı?
+    if (isInsideLib(lib)) {
       desk.status = 'busy';
       desk.ownerId = DEVICE_ID;
       desk.reservedUntil = null;
@@ -714,11 +767,11 @@
       desk.breakUntil = null;
       desk.coffeeUsed = false;
       desk.mealUsed = false;
-      saveData(lib);
+      saveLibrary(lib);
     } else {
       const ok = confirm(
         `📍 Şu anda kütüphane alanı (100m) dışındasınız.\n\n` +
-        `${desk.name} masası için 45 dakikalık ÖN REZERVASYON başlatılsın mı?\n\n` +
+        `${desk.name} için 45 dakikalık ÖN REZERVASYON başlatılsın mı?\n\n` +
         `⚠️ KURAL: 45 dakika içinde kütüphane alanına girmezseniz masanız iptal edilir ve bu cihaz 6 SAAT boyunca masa ayıramaz!`
       );
       if (!ok) return;
@@ -730,21 +783,18 @@
       desk.breakUntil = null;
       desk.coffeeUsed = false;
       desk.mealUsed = false;
-      saveData(lib);
+      saveLibrary(lib);
     }
   }
 
-  // --- KENDİ MASAM İŞLEM MODALI (TEK SEFERLİK MOLA HAKKI) ---
+  // --- KENDİ MASAM İŞLEM MODALI (TEK SEFERLİK KAHVE VE YEMEK MOLASI) ---
   function openMyDeskModal(lib, floor, desk) {
-    const title = document.getElementById('myDeskModalTitle');
+    document.getElementById('myDeskModalTitle').innerText = `${desk.name} (${floor.name})`;
     const desc = document.getElementById('myDeskModalDesc');
     const btns = document.getElementById('myDeskModalButtons');
 
-    title.innerText = `${desk.name} (${floor.name})`;
-    btns.innerHTML = '';
-
     if (desk.status === 'reserved') {
-      desc.innerText = "Ön rezervasyonunuz devam ediyor. Kütüphane alanına girdiğinizde otomatik aktifleşecektir.";
+      desc.innerText = "Ön rezervasyonunuz aktif. Kütüphane alanına girdiğinizde süre kalkıp oturumunuz başlayacaktır.";
       btns.innerHTML = `
         <button class="btn-success" onclick="confirmArrivalManually(); closeMyDeskModal();">📍 Kütüphane Alanına Girdim (Onayla)</button>
         <button class="btn-danger" onclick="leaveMyDeskNow(); closeMyDeskModal();">❌ Rezervasyonu İptal Et</button>
@@ -758,13 +808,13 @@
         <button class="btn-secondary" onclick="closeMyDeskModal()">Kapat</button>
       `;
     } else {
-      const coffeeText = desk.coffeeUsed ? "☕ Kahve Molası Hakkı Kullanıldı (0/1)" : "☕ 30 Dk Kahve Molası Ver (1/1 Hak)";
-      const mealText = desk.mealUsed ? "🍽️ Yemek Molası Hakkı Kullanıldı (0/1)" : "🍽️ 1 Saat Yemek Molası Ver (1/1 Hak)";
+      const coffeeLabel = desk.coffeeUsed ? "☕ Kahve Molası Hakkı Kullanıldı (0/1)" : "☕ 30 Dk Kahve Molası Ver (1/1 Hak)";
+      const mealLabel = desk.mealUsed ? "🍽️ Yemek Molası Hakkı Kullanıldı (0/1)" : "🍽️ 1 Saat Yemek Molası Ver (1/1 Hak)";
 
-      desc.innerText = "Her oturumda 1 kahve ve 1 yemek molası hakkınız bulunur:";
+      desc.innerText = "Her oturumda yalnızca 1 kahve ve 1 yemek molası hakkınız vardır:";
       btns.innerHTML = `
-        <button class="btn-coffee" ${desk.coffeeUsed ? 'disabled' : ''} onclick="startBreak('coffee')">${coffeeText}</button>
-        <button class="btn-warning" ${desk.mealUsed ? 'disabled' : ''} onclick="startBreak('meal')">${mealText}</button>
+        <button class="btn-coffee" ${desk.coffeeUsed ? 'disabled' : ''} onclick="startBreak('coffee')">${coffeeLabel}</button>
+        <button class="btn-warning" ${desk.mealUsed ? 'disabled' : ''} onclick="startBreak('meal')">${mealLabel}</button>
         <button class="btn-danger" onclick="leaveMyDeskNow(); closeMyDeskModal();">🚪 Masayı Boşalt ve Çıkış Yap</button>
         <button class="btn-secondary" onclick="closeMyDeskModal()">Kapat</button>
       `;
@@ -783,13 +833,13 @@
     const { lib, desk } = mine;
 
     if (type === 'coffee') {
-      if (desk.coffeeUsed) return alert("Bu oturumdaki kahve molası hakkınızı zaten kullandınız.");
+      if (desk.coffeeUsed) return alert("Kahve molası hakkınızı bu oturumda zaten kullandınız.");
       desk.coffeeUsed = true;
       desk.status = 'break';
       desk.breakType = 'coffee';
       desk.breakUntil = Date.now() + 30 * 60 * 1000;
     } else if (type === 'meal') {
-      if (desk.mealUsed) return alert("Bu oturumdaki yemek molası hakkınızı zaten kullandınız.");
+      if (desk.mealUsed) return alert("Yemek molası hakkınızı bu oturumda zaten kullandınız.");
       desk.mealUsed = true;
       desk.status = 'break';
       desk.breakType = 'meal';
@@ -797,7 +847,7 @@
     }
 
     closeMyDeskModal();
-    saveData(lib);
+    saveLibrary(lib);
   }
 
   function endMyBreak() {
@@ -806,18 +856,18 @@
     mine.desk.status = 'busy';
     mine.desk.breakType = null;
     mine.desk.breakUntil = null;
-    saveData(mine.lib);
+    saveLibrary(mine.lib);
   }
 
   function leaveMyDeskNow() {
     const mine = findMyDesk();
     if (!mine) return;
-    freeDeskObj(mine.desk);
-    geoOutSeconds = 0;
-    saveData(mine.lib);
+    resetDeskFields(mine.desk);
+    geoLeaveSeconds = 0;
+    saveLibrary(mine.lib);
   }
 
-  function freeDeskObj(desk) {
+  function resetDeskFields(desk) {
     desk.status = 'free';
     desk.ownerId = null;
     desk.reservedUntil = null;
@@ -828,7 +878,7 @@
   }
 
   // --- ZAMANLAYICI DÖNGÜSÜ ---
-  function formatTime(ms) {
+  function formatDuration(ms) {
     const totalSec = Math.max(0, Math.floor(ms / 1000));
     const h = Math.floor(totalSec / 3600);
     const m = Math.floor((totalSec % 3600) / 60);
@@ -837,37 +887,39 @@
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   }
 
-  function updateAllTimers() {
+  function updateTimers() {
     const now = Date.now();
-    let changedLib = null;
+    let dirtyLib = null;
 
     for (const lib of libraries) {
       for (const floor of lib.floors) {
         for (const desk of floor.desks) {
+          // 45 dk ön rezervasyon süresi doldu mu?
           if (desk.status === 'reserved' && desk.reservedUntil && now >= desk.reservedUntil) {
             if (desk.ownerId === DEVICE_ID) {
               setPenalty(PENALTY_DURATION_MS);
               alert("⛔ 45 dakikalık ön rezervasyon süreniz doldu ve kütüphaneye gelmediğiniz için masanız iptal edildi. Cihazınız 6 saat boyunca masa ayıramaz.");
             }
-            freeDeskObj(desk);
-            changedLib = lib;
+            resetDeskFields(desk);
+            dirtyLib = lib;
           }
-
+          // Mola + 2 dk ek süre doldu mu?
           if (desk.status === 'break' && desk.breakUntil && now >= desk.breakUntil + 120000) {
-            freeDeskObj(desk);
-            changedLib = lib;
+            resetDeskFields(desk);
+            dirtyLib = lib;
           }
         }
       }
     }
 
-    if (changedLib) saveData(changedLib);
+    if (dirtyLib) saveLibrary(dirtyLib);
 
+    // Ceza bandı
     const penaltyBanner = document.getElementById('penaltyBanner');
     const penaltyUntil = getPenaltyUntil();
     if (now < penaltyUntil) {
       penaltyBanner.style.display = 'flex';
-      document.getElementById('penaltyTimerText').innerText = formatTime(penaltyUntil - now);
+      document.getElementById('penaltyTimerText').innerText = formatDuration(penaltyUntil - now);
     } else {
       penaltyBanner.style.display = 'none';
     }
@@ -884,18 +936,18 @@
     breakOverBanner.style.display = 'none';
 
     if (!mine) {
-      geoOutSeconds = 0;
+      geoLeaveSeconds = 0;
       return;
     }
 
     const { lib, desk } = mine;
 
     if (desk.status === 'reserved') {
-      if (isUserInsideLibrary(lib)) {
-        checkArrivalAutoConfirm();
+      if (isInsideLib(lib)) {
+        checkAutoArrival();
       } else {
         resBanner.style.display = 'flex';
-        document.getElementById('reserveTimerText').innerText = formatTime(desk.reservedUntil - now);
+        document.getElementById('reserveTimerText').innerText = formatDuration(desk.reservedUntil - now);
       }
       return;
     }
@@ -906,35 +958,35 @@
         breakBanner.style.display = 'flex';
         document.getElementById('myBreakBannerTitle').innerText =
           desk.breakType === 'coffee' ? '☕ Kahve Molasındasınız' : '🍽️ Yemek Molasındasınız';
-        document.getElementById('myBreakTimerText').innerText = formatTime(rem);
+        document.getElementById('myBreakTimerText').innerText = formatDuration(rem);
       } else {
         breakOverBanner.style.display = 'flex';
-        const graceRem = (desk.breakUntil + 120000) - now;
-        document.getElementById('breakGraceTimerText').innerText = formatTime(graceRem);
+        const grace = (desk.breakUntil + 120000) - now;
+        document.getElementById('breakGraceTimerText').innerText = formatDuration(grace);
       }
       return;
     }
 
     if (desk.status === 'busy') {
-      if (!isUserInsideLibrary(lib)) {
-        geoOutSeconds++;
+      if (!isInsideLib(lib)) {
+        geoLeaveSeconds++;
         geoBanner.style.display = 'flex';
-        const left = Math.max(0, 120 - geoOutSeconds);
-        document.getElementById('countdownText').innerText = formatTime(left * 1000);
-        if (geoOutSeconds >= 120) {
+        const left = Math.max(0, 120 - geoLeaveSeconds);
+        document.getElementById('countdownText').innerText = formatDuration(left * 1000);
+        if (geoLeaveSeconds >= 120) {
           leaveMyDeskNow();
         }
       } else {
-        geoOutSeconds = 0;
+        geoLeaveSeconds = 0;
       }
     }
   }
 
-  setInterval(updateAllTimers, 1000);
+  setInterval(updateTimers, 1000);
 
   // --- EKRAN ÇİZİMİ ---
-  function renderAll() {
-    const lib = getSelectedLib();
+  function renderUI() {
+    const lib = getCurrentLib();
     if (!lib) return;
 
     const libSel = document.getElementById('libSelect');
@@ -942,7 +994,7 @@
 
     const adminFloorSel = document.getElementById('adminFloorSelect');
     if (adminFloorSel) {
-      adminFloorSel.innerHTML = lib.floors.map(f => `<option value="${f.id}">${f.name} (${f.desks.length} Masa)</option>`).join('');
+      adminFloorSel.innerHTML = lib.floors.map((f, idx) => `<option value="${idx}">${f.name} (${f.desks.length} Masa)</option>`).join('');
     }
 
     let total = 0, free = 0, busy = 0, brk = 0, reserved = 0;
@@ -957,7 +1009,7 @@
     });
 
     document.getElementById('statsBar').innerHTML = `
-      <div class="stat-card"><small>Toplam Kapasite</small><div class="num">${total}</div></div>
+      <div class="stat-card"><small>Toplam Masa</small><div class="num">${total}</div></div>
       <div class="stat-card" style="border-color:#6ee7b7;"><small style="color:#059669;">Boş Masa</small><div class="num" style="color:#059669;">${free}</div></div>
       <div class="stat-card" style="border-color:#93c5fd;"><small style="color:#1d4ed8;">Ön Rezerve (45 Dk)</small><div class="num" style="color:#1d4ed8;">${reserved}</div></div>
       <div class="stat-card" style="border-color:#fca5a5;"><small style="color:#dc2626;">Dolu Masa</small><div class="num" style="color:#dc2626;">${busy}</div></div>
@@ -969,18 +1021,18 @@
     document.getElementById('progressFill').style.width = `${occPercent}%`;
 
     const tabsEl = document.getElementById('floorTabs');
-    tabsEl.innerHTML = `<button class="floor-tab ${selectedFloorId === 'ALL' ? 'active' : ''}" onclick="selectFloor('ALL')">🏢 Tüm Katlar (${total})</button>` +
-      lib.floors.map(f => {
+    tabsEl.innerHTML = `<button class="floor-tab ${selectedFloorIdx === 'ALL' ? 'active' : ''}" onclick="selectFloorTab('ALL')">🏢 Tüm Katlar (${total})</button>` +
+      lib.floors.map((f, idx) => {
         const fFree = f.desks.filter(d => d.status === 'free').length;
-        return `<button class="floor-tab ${selectedFloorId === f.id ? 'active' : ''}" onclick="selectFloor('${f.id}')">${f.name} (${fFree}/${f.desks.length} Boş)</button>`;
+        return `<button class="floor-tab ${selectedFloorIdx === idx ? 'active' : ''}" onclick="selectFloorTab(${idx})">${f.name} (${fFree}/${f.desks.length} Boş)</button>`;
       }).join('');
 
     const container = document.getElementById('desksContainer');
-    const floorsToShow = selectedFloorId === 'ALL' ? lib.floors : lib.floors.filter(f => f.id === selectedFloorId);
+    container.innerHTML = lib.floors.map((floor, fIdx) => {
+      if (selectedFloorIdx !== 'ALL' && selectedFloorIdx !== fIdx) return '';
 
-    container.innerHTML = floorsToShow.map(floor => {
       const fFree = floor.desks.filter(d => d.status === 'free').length;
-      const desksHtml = floor.desks.map(d => {
+      const desksHtml = floor.desks.map((d, dIdx) => {
         const isMine = d.ownerId === DEVICE_ID && d.status !== 'free';
         let icon = '🟢', statusText = 'Boş', subText = 'Tıkla & Ayır';
 
@@ -999,7 +1051,7 @@
         }
 
         return `
-          <div class="desk ${d.status} ${isMine ? 'mine' : ''}" onclick="handleDeskClick('${floor.id}', '${d.id}')">
+          <div class="desk ${d.status} ${isMine ? 'mine' : ''}" onclick="onDeskClick(${fIdx}, ${dIdx})">
             <div class="desk-icon">${icon}</div>
             <div class="desk-name">${d.name}</div>
             <div class="desk-sub">${subText}</div>
@@ -1024,13 +1076,13 @@
 
   function onLibraryChange() {
     selectedLibId = document.getElementById('libSelect').value;
-    selectedFloorId = 'ALL';
-    renderAll();
+    selectedFloorIdx = 'ALL';
+    renderUI();
   }
 
-  function selectFloor(fId) {
-    selectedFloorId = fId;
-    renderAll();
+  function selectFloorTab(idx) {
+    selectedFloorIdx = idx;
+    renderUI();
   }
 
   // --- YÖNETİCİ PANELİ ---
@@ -1047,7 +1099,7 @@
     document.getElementById('adminAuthModal').style.display = 'none';
   }
   function verifyAdminPass() {
-    if (document.getElementById('adminPassInput').value === ADMIN_PASS) {
+    if (document.getElementById('adminPassInput').value === ADMIN_PASSWORD) {
       closeAdminAuthModal();
       switchView('admin');
     } else {
@@ -1057,30 +1109,29 @@
 
   function saveLibraryCoordinates() {
     if (!userCoords) return alert("Konum bilgisi henüz alınamadı. Tarayıcı konum iznini açın.");
-    const lib = getSelectedLib();
+    const lib = getCurrentLib();
     lib.lat = userCoords.lat;
     lib.lng = userCoords.lng;
-    saveData(lib);
-    alert(`✅ ${lib.name} merkez konumu kaydedildi! 100m dışındakiler 45 dk ön rezervasyon kuralına tabi olacak.`);
+    saveLibrary(lib);
+    alert(`✅ ${lib.name} merkez konumu kaydedildi!`);
   }
 
   function clearLibraryCoordinates() {
-    const lib = getSelectedLib();
+    const lib = getCurrentLib();
     lib.lat = null;
     lib.lng = null;
-    saveData(lib);
-    alert("Konum sınırı kaldırıldı.");
+    saveLibrary(lib);
+    alert("Konum kilidi kaldırıldı.");
   }
 
   function addFloorToSelectedLib() {
     const name = document.getElementById('newFloorName').value.trim();
-    const count = parseInt(document.getElementById('newFloorDeskCount').value, 10) || 10;
+    const count = parseInt(document.getElementById('newFloorDeskCount').value, 10) || 12;
     if (!name) return alert("Lütfen kat adı girin.");
-    const lib = getSelectedLib();
-    const prefix = name.substring(0, 3).toUpperCase().replace(/\s+/g, '');
+    const lib = getCurrentLib();
     const desks = Array.from({ length: count }, (_, i) => ({
-      id: `d_${Date.now()}_${i}`,
-      name: `${prefix}-${i + 1}`,
+      deskKey: `d_${Date.now()}_${i}`,
+      name: `Masa ${i + 1}`,
       status: 'free',
       ownerId: null,
       reservedUntil: null,
@@ -1089,41 +1140,40 @@
       coffeeUsed: false,
       mealUsed: false
     }));
-    lib.floors.push({ id: 'f_' + Date.now(), name, desks });
+    lib.floors.push({ floorKey: `f_${Date.now()}`, name, desks });
     document.getElementById('newFloorName').value = '';
-    saveData(lib);
+    saveLibrary(lib);
   }
 
   function resetSelectedFloorDesks() {
-    const lib = getSelectedLib();
-    const fId = document.getElementById('adminFloorSelect').value;
-    const floor = lib.floors.find(f => f.id === fId);
-    if (!floor) return;
-    floor.desks.forEach(freeDeskObj);
-    saveData(lib);
+    const lib = getCurrentLib();
+    const idx = parseInt(document.getElementById('adminFloorSelect').value, 10);
+    if (!lib.floors[idx]) return;
+    lib.floors[idx].desks.forEach(resetDeskFields);
+    saveLibrary(lib);
   }
 
   function deleteSelectedFloor() {
-    const lib = getSelectedLib();
+    const lib = getCurrentLib();
     if (lib.floors.length <= 1) return alert("Şubede en az 1 kat bulunmalıdır.");
-    const fId = document.getElementById('adminFloorSelect').value;
-    lib.floors = lib.floors.filter(f => f.id !== fId);
-    selectedFloorId = 'ALL';
-    saveData(lib);
+    const idx = parseInt(document.getElementById('adminFloorSelect').value, 10);
+    lib.floors.splice(idx, 1);
+    selectedFloorIdx = 'ALL';
+    saveLibrary(lib);
   }
 
   function addLibrary() {
     const name = document.getElementById('newLibName').value.trim();
     const fCount = parseInt(document.getElementById('newLibFloorCount').value, 10) || 2;
     const dCount = parseInt(document.getElementById('newLibDeskPerFloor').value, 10) || 12;
-    if (!name) return alert("Şube adı girin.");
+    if (!name) return alert("Yeni şube adını girin.");
 
     const floors = Array.from({ length: fCount }, (_, fi) => ({
-      id: `f_${Date.now()}_${fi}`,
+      floorKey: `f_${Date.now()}_${fi}`,
       name: `${fi + 1}. Kat`,
       desks: Array.from({ length: dCount }, (_, di) => ({
-        id: `d_${Date.now()}_${fi}_${di}`,
-        name: `K${fi + 1}-${di + 1}`,
+        deskKey: `d_${Date.now()}_${fi}_${di}`,
+        name: `Masa ${di + 1}`,
         status: 'free',
         ownerId: null,
         reservedUntil: null,
@@ -1134,57 +1184,53 @@
       }))
     }));
 
-    const newLib = { id: 'lib_' + Date.now(), name, lat: null, lng: null, floors };
-    libraries.push(newLib);
-    selectedLibId = newLib.id;
+    const newId = 'lib_' + Date.now();
+    const newLib = { id: newId, name, lat: null, lng: null, floors };
+    selectedLibId = newId;
     document.getElementById('newLibName').value = '';
-    saveData(newLib);
+    saveLibrary(newLib);
   }
 
   function deleteSelectedLibrary() {
-    if (libraries.length <= 1) return alert("En az 1 şube kalmalıdır.");
-    const lib = getSelectedLib();
-    libraries = libraries.filter(l => l.id !== lib.id);
-    db.collection('libraries').doc(lib.id).delete();
-    selectedLibId = libraries[0].id;
+    if (libraries.length <= 1) return alert("Sistemde en az 1 şube kalmalıdır.");
+    const lib = getCurrentLib();
+    fsDb.collection('libraries').doc(lib.id).delete();
   }
 
   function resetAllDesks() {
-    const lib = getSelectedLib();
-    lib.floors.forEach(f => f.desks.forEach(freeDeskObj));
-    saveData(lib);
+    const lib = getCurrentLib();
+    lib.floors.forEach(f => f.desks.forEach(resetDeskFields));
+    saveLibrary(lib);
   }
 
-  // --- TEST ARAÇLARI ---
   function toggleGeoSim() {
-    simulatedOutside = !simulatedOutside;
-    if (!simulatedOutside) checkArrivalAutoConfirm();
+    simOutside = !simOutside;
+    if (!simOutside) checkAutoArrival();
     updateGeoBadge();
-    alert(simulatedOutside
-      ? "🧪 Test Modu: Şu an KÜTÜPHANE DIŞINDA (>100m) görünüyorsunuz."
-      : "🧪 Test Modu: Şu an KÜTÜPHANE İÇİNDE görünüyorsunuz.");
+    alert(simOutside
+      ? "🧪 Test: Şu an KÜTÜPHANE DIŞINDA (>100m) görünüyorsunuz."
+      : "🧪 Test: Şu an KÜTÜPHANE İÇİNDE görünüyorsunuz.");
   }
 
-  function fastForwardTimers() {
+  function fastForwardMyBreak() {
     const mine = findMyDesk();
     if (!mine) return alert("Aktif bir masanız yok.");
     if (mine.desk.status === 'reserved') {
       mine.desk.reservedUntil = Date.now() + 5000;
-      saveData(mine.lib);
-      alert("⚡ Ön rezervasyon sayacı 5 saniyeye indirildi! 5 sn içinde içeri girmezseniz 6 saat ceza alacaksınız.");
+      saveLibrary(mine.lib);
+      alert("⚡ Ön rezervasyon süreniz 5 saniyeye indirildi!");
     } else if (mine.desk.status === 'break') {
       mine.desk.breakUntil = Date.now() + 5000;
-      saveData(mine.lib);
-      alert("⚡ Mola sayacı 5 saniyeye indirildi!");
+      saveLibrary(mine.lib);
+      alert("⚡ Mola süreniz 5 saniyeye indirildi!");
     } else {
       alert("Şu an geri sayan bir ön rezervasyon veya molanız yok.");
     }
   }
 
-  // --- QR MODAL ---
   function openQrModal() {
-    const url = encodeURIComponent(window.location.href);
-    document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${url}`;
+    const currentUrl = window.location.href;
+    document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(currentUrl)}`;
     document.getElementById('qrModal').style.display = 'flex';
   }
   function closeQrModal() {
@@ -1192,8 +1238,8 @@
   }
 
   // BAŞLAT
-  initStorage();
-  startGeoTracking();
+  initRealtime();
+  startGeo();
 </script>
 </body>
 </html>
