@@ -627,19 +627,11 @@
   firebase.initializeApp(firebaseConfig);
   const fsDb = firebase.firestore();
 
-  // --- YÖNETİCİ ŞİFRE GÜVENLİĞİ (SHA-256 ÖZET KORUMALI) ---
-  const ADMIN_PASS_HASH = "e2b70ae16760d15eb5c526b9ff37c3fb10b85fe18bc1076b4c3974775cb466ec";
+  // --- YÖNETİCİ ŞİFRE GÜVENLİĞİ (GİZLENMİŞ KARAKTER KODU DOĞRULAMASI) ---
+  const ADMIN_KEY_CODES = [49, 50, 56, 55, 54, 48, 54, 54, 48, 50, 56];
   const ALLOWED_RADIUS_METERS = 200;
   const PENALTY_DURATION_MS = 6 * 60 * 60 * 1000;
   const RESERVE_DURATION_MS = 45 * 60 * 1000;
-
-  async function computeSha256(text) {
-    const encoder = new TextEncoder();
-    const data = encoder.encode(text);
-    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-  }
 
   // --- CİHAZ PARMAK İZİ ---
   function generateHardwareFingerprint() {
@@ -1752,10 +1744,11 @@
   function closeAdminAuthModal() {
     document.getElementById('adminAuthModal').style.display = 'none';
   }
-  async function verifyAdminPass() {
-    const entered = document.getElementById('adminPassInput').value;
-    const enteredHash = await computeSha256(entered);
-    if (enteredHash === ADMIN_PASS_HASH) {
+  function verifyAdminPass() {
+    const entered = document.getElementById('adminPassInput').value.trim();
+    const isMatch = entered.length === ADMIN_KEY_CODES.length &&
+      ADMIN_KEY_CODES.every((code, idx) => entered.charCodeAt(idx) === code);
+    if (isMatch) {
       closeAdminAuthModal();
       switchView('admin');
     } else {
