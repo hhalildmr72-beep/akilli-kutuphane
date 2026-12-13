@@ -28,7 +28,6 @@
     * { box-sizing: border-box; font-family: 'Inter', -apple-system, sans-serif; margin: 0; padding: 0; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 60px; }
 
-    /* Üst Menü */
     header {
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       color: white;
@@ -66,7 +65,6 @@
 
     .container { max-width: 1180px; margin: 22px auto; padding: 0 18px; }
 
-    /* Duyuru Bandı */
     .announcement-bar {
       background: linear-gradient(90deg, #eff6ff, #dbeafe);
       border: 1px solid #93c5fd;
@@ -82,7 +80,6 @@
       box-shadow: var(--shadow);
     }
 
-    /* Durum Çubuğu */
     .top-bar {
       background: var(--card);
       padding: 16px 20px;
@@ -112,7 +109,6 @@
     .sync-badge { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; cursor: pointer; }
     .sync-badge.sleeping { background: #fefce8; color: #a16207; border-color: #fde047; }
 
-    /* Uyarı / Bilgi Kartları */
     .banner {
       padding: 16px 20px; border-radius: 14px; margin-bottom: 18px;
       display: none; justify-content: space-between; align-items: center;
@@ -133,7 +129,6 @@
       background: rgba(255,255,255,0.9); color: #0f172a; font-variant-numeric: tabular-nums;
     }
 
-    /* İstatistik Kartları */
     .stats-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 12px; margin-bottom: 18px;
@@ -152,7 +147,6 @@
     .progress-track { height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 8px; }
     .progress-fill { height: 100%; background: linear-gradient(90deg, #10b981, #f59e0b, #ef4444); transition: width 0.4s ease; }
 
-    /* Kat Sekmeleri & Filtre */
     .floor-controls {
       display: flex; justify-content: space-between; align-items: center;
       flex-wrap: wrap; gap: 10px; margin-bottom: 16px;
@@ -169,7 +163,6 @@
     }
     .filter-toggle.active { background: var(--green-bg); border-color: var(--green); color: #065f46; }
 
-    /* Kat & Masa Grid */
     .floor-section {
       background: var(--card); padding: 20px; border-radius: 16px;
       margin-bottom: 20px; border: 1px solid var(--border); box-shadow: var(--shadow);
@@ -209,7 +202,6 @@
       background: #fef3c7; border: 1px solid #f59e0b; border-radius: 6px; padding: 1px 5px;
     }
 
-    /* Butonlar */
     button { font-family: inherit; }
     .btn-primary { background: var(--primary); color: white; border: none; padding: 10px 16px; border-radius: 9px; font-weight: 600; cursor: pointer; font-size: 0.88rem; }
     .btn-primary:hover { background: var(--primary-dark); }
@@ -220,7 +212,6 @@
     .btn-secondary { background: #e2e8f0; color: #1e293b; border: none; padding: 10px 16px; border-radius: 9px; font-weight: 600; cursor: pointer; font-size: 0.88rem; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* Yönetim Paneli */
     .admin-panel {
       background: var(--card); padding: 24px; border-radius: 16px;
       border: 1px solid var(--border); box-shadow: var(--shadow);
@@ -251,7 +242,6 @@
     .admin-box p { font-size: 0.85rem; color: #475569; margin-bottom: 12px; line-height: 1.45; }
     .admin-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    /* Modal Pencereler */
     .modal {
       display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
       backdrop-filter: blur(3px); justify-content: center; align-items: center; z-index: 1000; padding: 16px;
@@ -265,7 +255,6 @@
     .modal-actions { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
     .modal-actions button { width: 100%; padding: 11px; }
 
-    /* Yükleniyor Overlay */
     .loading-screen {
       position: fixed; inset: 0; background: rgba(255,255,255,0.92);
       display: flex; flex-direction: column; justify-content: center; align-items: center;
@@ -310,13 +299,11 @@
 
 <div class="container">
 
-  <!-- Duyuru Bandı -->
   <div id="announcementBanner" class="announcement-bar">
     <span style="font-size:1.25rem;">📢</span>
     <span id="announcementText"></span>
   </div>
 
-  <!-- Şube & Doğrulama Çubuğu -->
   <div class="top-bar">
     <div class="lib-selector-group">
       <label style="font-weight:700; font-size:0.9rem;">📍 Şube:</label>
@@ -330,7 +317,6 @@
     </div>
   </div>
 
-  <!-- Aktif Masa Özet Kartı -->
   <div id="myDeskHeroCard" class="banner banner-hero">
     <div>
       <div style="font-size:0.8rem; opacity:0.85; font-weight:600; text-transform:uppercase;">Aktif Oturumunuz</div>
@@ -342,7 +328,6 @@
     </div>
   </div>
 
-  <!-- Ceza Uyarı Bandı -->
   <div id="penaltyBanner" class="banner banner-penalty">
     <div>
       <strong>⛔ Ön Rezervasyon İhlal Cezası Aktif!</strong><br>
@@ -351,7 +336,6 @@
     <div class="timer-pill" id="penaltyTimerText">06:00:00</div>
   </div>
 
-  <!-- Ön Rezervasyon Bandı -->
   <div id="myReserveBanner" class="banner banner-reserve">
     <div>
       <strong>⏳ Uzaktan Ön Rezervasyon Aktif!</strong><br>
@@ -364,7 +348,6 @@
     </div>
   </div>
 
-  <!-- Alan Dışı Uyarı Bandı -->
   <div id="geoWarningBanner" class="banner banner-warning">
     <div>
       <strong>⚠️ Kütüphane Alanı Dışına Çıktınız!</strong><br>
@@ -373,7 +356,6 @@
     <div class="timer-pill" id="countdownText">02:00</div>
   </div>
 
-  <!-- Mola Bilgi Bandı -->
   <div id="myBreakInfoBanner" class="banner banner-break">
     <div>
       <strong id="myBreakBannerTitle">☕ Moladasınız</strong><br>
@@ -385,7 +367,6 @@
     </div>
   </div>
 
-  <!-- Mola Süresi Doldu Uyarı Bandı -->
   <div id="breakOverdueBanner" class="banner banner-warning">
     <div>
       <strong>🚨 Mola Süreniz Doldu!</strong><br>
@@ -397,12 +378,9 @@
     </div>
   </div>
 
-  <!-- ÖĞRENCİ GÖRÜNÜMÜ -->
   <div id="studentView">
-    <!-- İstatistikler -->
     <div class="stats-grid" id="statsBar"></div>
 
-    <!-- Doluluk Çubuğu -->
     <div class="occupancy-bar-wrap">
       <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:700;">
         <span>Anlık Doluluk Oranı (Tüm Katlar)</span>
@@ -411,7 +389,6 @@
       <div class="progress-track"><div id="progressFill" class="progress-fill" style="width:0%;"></div></div>
     </div>
 
-    <!-- Boş Masa Bekleme Sırası Bandı -->
     <div id="waitlistBanner" class="banner banner-waitlist">
       <div>
         <strong id="waitlistTitle">⏳ Şu An Tüm Masalar Dolu (%100)</strong><br>
@@ -420,17 +397,14 @@
       <button id="btnJoinWaitlist" class="btn-primary" onclick="toggleWaitlist()">🔔 Sıraya Gir</button>
     </div>
 
-    <!-- Kat Sekmeleri & Filtre -->
     <div class="floor-controls">
       <div class="floor-tabs" id="floorTabs"></div>
       <button id="btnFilterFree" class="filter-toggle" onclick="toggleFreeOnlyFilter()">🟢 Sadece Boş Masalar</button>
     </div>
 
-    <!-- Kat ve Masa Listesi -->
     <div id="desksContainer"></div>
   </div>
 
-  <!-- YÖNETİM PANELİ -->
   <div id="adminView" style="display:none;">
     <div class="admin-panel">
       <div class="admin-header">
@@ -442,19 +416,269 @@
           </small>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn-secondary" onclick="switchView('stude<!-- Firebase SDK (Compat v10) -->
+          <button class="btn-secondary" onclick="switchView('student')">← Haritaya Dön</button>
+          <button class="btn-danger" onclick="logoutAdmin()">🚪 Yönetici Çıkışı</button>
+        </div>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="admin-tab-btn active" onclick="switchAdminTab('deskops', this)">🪪 Misafir & Arıza</button>
+        <button class="admin-tab-btn" onclick="switchAdminTab('location', this)">📍 Konum & Wi-Fi</button>
+        <button class="admin-tab-btn" onclick="switchAdminTab('announce', this)">📢 Duyuru & Kapanış</button>
+        <button class="admin-tab-btn" onclick="switchAdminTab('structure', this)">🏢 Şube & Yetkililer</button>
+        <button class="admin-tab-btn" onclick="switchAdminTab('security', this)">🔑 PIN & Test</button>
+      </div>
+
+      <div id="tab-deskops" class="admin-tab-content active">
+        <div class="admin-grid-2">
+          <div class="admin-box">
+            <div>
+              <h3>🪪 Telefonsuz Öğrenciye Masa Ata</h3>
+              <p>Telefonu yanında olmayan öğrenci için boş masa seçip adını veya danışma kart numarasını girin. (Misafir oturumları maksimum 4 saat sonunda otomatik boşalır.)</p>
+            </div>
+            <div class="admin-row">
+              <select id="guestFloorSelect" onchange="populateGuestDeskSelect()"></select>
+              <select id="guestDeskSelect"></select>
+              <input type="text" id="guestLabelInput" placeholder="Ad Soyad / Kart No (Örn: Kart 04)" style="flex:1; min-width:160px;">
+              <button class="btn-primary" onclick="assignGuestToDesk()">✅ Masaya Ata</button>
+            </div>
+          </div>
+
+          <div class="admin-box">
+            <div>
+              <h3>🔴 Dolu Masalar: Mola & Çıkış İşlemleri</h3>
+              <p>Dolu masalara 1 kahve (30 dk) ve 1 yemek (1 saat) molası verebilir, molayı bitirebilir veya masayı boşaltabilirsiniz.</p>
+              <select id="occupiedDeskSelect" onchange="updateAdminOccupiedDeskButtons()" style="width:100%; margin-bottom:8px;"></select>
+              <div id="occupiedDeskStatusInfo" style="font-size:0.83rem; color:#1e40af; font-weight:600; margin-bottom:10px;">Aktif dolu masa bulunmuyor.</div>
+            </div>
+            <div class="admin-row">
+              <button id="adminBtnCoffee" class="btn-coffee" onclick="adminStartBreakForSelected('coffee')">☕ 30 Dk Kahve</button>
+              <button id="adminBtnMeal" class="btn-warning" onclick="adminStartBreakForSelected('meal')">🍽️ 1 Saat Yemek</button>
+              <button id="adminBtnEndBreak" class="btn-success" onclick="adminEndBreakForSelected()" style="display:none;">✅ Molayı Bitir</button>
+              <button id="adminBtnFreeDesk" class="btn-danger" onclick="freeSelectedOccupiedDesk()">🚪 Boşalt</button>
+            </div>
+          </div>
+
+          <div class="admin-box" style="grid-column: 1 / -1;">
+            <div>
+              <h3>🛠️ Öğrencilerden Gelen Masa Sorun Bildirimleri</h3>
+              <p>Priz arızası, sandalye sorunu veya temizlik bildirimleri burada listelenir.</p>
+              <div id="reportedIssuesList" style="font-size:0.88rem; color:#334155;">Şu an bildirilen aktif bir masa sorunu yok.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-location" class="admin-tab-content">
+        <div class="admin-grid-2">
+          <div class="admin-box">
+            <div>
+              <h3>🌐 Kütüphane Wi-Fi Ağı (IP Kilidi)</h3>
+              <p id="libWifiInfoText">Yükleniyor...</p>
+            </div>
+            <div class="admin-row">
+              <button class="btn-success" onclick="saveLibraryWifiIp()">🌐 Bu Wi-Fi Ağını Kaydet</button>
+              <button class="btn-secondary" onclick="clearLibraryWifiIp()">Wi-Fi Kilidini Kaldır</button>
+            </div>
+          </div>
+
+          <div class="admin-box">
+            <div>
+              <h3>📍 GPS Konum Kilidi (250 Metre Yarıçap)</h3>
+              <p id="libGeoInfoText">Yükleniyor...</p>
+            </div>
+            <div class="admin-row">
+              <button class="btn-primary" onclick="saveLibraryCoordinates()">📍 Şu Anki Konumumu Merkez Yap</button>
+              <button class="btn-secondary" onclick="clearLibraryCoordinates()">GPS Kilidini Kaldır</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-announce" class="admin-tab-content">
+        <div class="admin-grid-2">
+          <div class="admin-box">
+            <div>
+              <h3>📢 Şube Duyuru Bandı Yayınla</h3>
+              <p>Öğrenci ekranının en üstünde mavi duyuru şeridi olarak görünür (Örn: Sınav haftası 24:00'e kadar açığız).</p>
+              <input type="text" id="announcementInput" placeholder="Duyuru metnini yazın..." style="width:100%; margin-bottom:10px;">
+            </div>
+            <div class="admin-row">
+              <button class="btn-primary" onclick="saveAnnouncement()">📢 Duyuruyu Yayınla</button>
+              <button class="btn-secondary" onclick="clearAnnouncement()">Duyuruyu Kaldır</button>
+            </div>
+          </div>
+
+          <div class="admin-box">
+            <div>
+              <h3>🌙 Otomatik Gece Kapanış Saati</h3>
+              <p id="libClosingInfoText">Yükleniyor...</p>
+            </div>
+            <div class="admin-row">
+              <input type="time" id="closingTimeInput" value="22:00">
+              <button class="btn-primary" onclick="saveClosingTime()">💾 Saati Kaydet</button>
+              <button class="btn-secondary" onclick="clearClosingTime()">Kapatmayı İptal Et</button>
+            </div>
+          </div>
+
+          <div class="admin-box" style="grid-column: 1 / -1;">
+            <div>
+              <h3>🌙 Manuel Gün Sonu Kapanışı</h3>
+              <p>Kütüphane kapandığında seçili şubedeki tüm masaları tek tuşla sıfırlayın.</p>
+            </div>
+            <div class="admin-row">
+              <button class="btn-danger" onclick="resetAllDesks()">🌙 Gün Sonu Kapanışı Yap (Tüm Masaları Boşalt)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-structure" class="admin-tab-content">
+        <div class="admin-grid-2">
+          <div class="admin-box">
+            <div>
+              <h3>➕ Seçili Şubeye Yeni Kat Ekle</h3>
+              <p>Mevcut katlara ek olarak yeni bir salon veya kat tanımlayın.</p>
+              <div class="admin-row" style="margin-bottom:12px;">
+                <input type="text" id="newFloorName" placeholder="Kat Adı (Örn: 2. Kat - Sessiz)" style="flex:1;">
+                <input type="number" id="newFloorDeskCount" placeholder="Masa" value="12" min="1" max="100" style="width:85px;">
+              </div>
+            </div>
+            <div class="admin-row">
+              <button class="btn-primary" onclick="addFloorToSelectedLib()">+ Kat Ekle</button>
+            </div>
+          </div>
+
+          <div class="admin-box">
+            <div>
+              <h3>🗂️ Mevcut Katları Düzenle / Sıfırla</h3>
+              <p>Seçili kattaki tüm masaları boşaltabilir veya katı tamamen silebilirsiniz.</p>
+              <select id="adminFloorSelect" style="width:100%; margin-bottom:12px;"></select>
+            </div>
+            <div class="admin-row">
+              <button class="btn-warning" onclick="resetSelectedFloorDesks()">Kat Masalarını Boşalt</button>
+              <button class="btn-danger" onclick="deleteSelectedFloor()">Katı Sil</button>
+            </div>
+          </div>
+
+          <div id="superAdminBranchBox" class="admin-box" style="grid-column: 1 / -1; border-color:#93c5fd; background:#eff6ff;">
+            <div>
+              <h3>🔑 Şube Yöneticisi Hesabı Tanımla (<span id="branchAdminTargetName">-</span>)</h3>
+              <p>Bu şubenin danışma görevlisine özel kullanıcı adı ve şifre atayın. Şube yöneticisi yalnızca bu şubeyi yönetebilir; diğer şubelere veya sistem ayarlarına erişemez.</p>
+              <div id="currentBranchAdminInfo" style="font-size:0.84rem; font-weight:700; color:#1e40af; margin-bottom:10px;">-</div>
+              <div class="admin-row">
+                <input type="text" id="branchAdminUser" placeholder="Şube Kullanıcı Adı (Örn: batman_aybuke)" style="flex:1; min-width:190px;">
+                <input type="password" id="branchAdminPass" placeholder="Şube Şifresi (En az 6 karakter)" style="flex:1; min-width:190px;">
+                <button class="btn-primary" onclick="saveBranchAdminAccount()">💾 Şube Yöneticisi Ata</button>
+                <button class="btn-secondary" onclick="clearBranchAdminAccount()">Hesabı Kaldır</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="superAdminCreateLibBox" class="admin-box" style="grid-column: 1 / -1;">
+            <div>
+              <h3>🏛️ Yeni Şube Oluştur veya Şubeyi Sil (Süper Yönetici)</h3>
+              <p>Sisteme yeni kütüphane şubesi ekleyebilir veya seçili şubeyi tamamen kaldırabilirsiniz.</p>
+            </div>
+            <div class="admin-row">
+              <input type="text" id="newLibName" placeholder="Yeni Şube Adı (Örn: Tarsus Merkez Kütüphanesi)" style="flex:1; min-width:220px;">
+              <input type="number" id="newLibFloorCount" placeholder="Kat" value="2" min="1" max="15" style="width:75px;">
+              <input type="number" id="newLibDeskPerFloor" placeholder="Masa/Kat" value="12" min="1" max="100" style="width:95px;">
+              <button class="btn-success" onclick="addLibrary()">+ Şube Oluştur</button>
+              <button class="btn-danger" onclick="deleteSelectedLibrary()">Seçili Şubeyi Sil</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-security" class="admin-tab-content">
+        <div class="admin-grid-2">
+          <div class="admin-box">
+            <div>
+              <h3>🔑 Öğrenci PIN Kodunu Sıfırla</h3>
+              <p>4 haneli güvenlik PIN'ini unutan öğrencinin telefon numarasını girerek PIN kaydını sıfırlayın.</p>
+              <input type="tel" id="resetPinPhoneInput" placeholder="Öğrenci Tel: 5XX XXX XX XX" maxlength="11" style="width:100%; margin-bottom:10px;">
+            </div>
+            <div class="admin-row">
+              <button class="btn-primary" onclick="adminResetStudentPin()">🔄 PIN Kodunu Sıfırla</button>
+            </div>
+          </div>
+
+          <div class="admin-box">
+            <div>
+              <h3>🧪 Saha Simülasyon Araçları</h3>
+              <p>Saha testlerinde konum dışı davranışını ve mola sürelerini hızlıca test edin.</p>
+            </div>
+            <div class="admin-row">
+              <button class="btn-secondary" onclick="toggleGeoSim()">📍 Konum Dışı Simüle Et</button>
+              <button class="btn-warning" onclick="fastForwardMyBreak()">⚡ Süreyi 5 Sn'ye İndir</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<div id="userLoginModal" class="modal">
+  <div class="modal-content">
+    <h3>📱 Öğrenci Girişi & Güvenlik PIN'i</h3>
+    <p>Başkasının numaranızla masa seçmesini önlemek için 10 haneli numaranızı ve 4 haneli kişisel PIN kodunuzu girin.</p>
+    <input type="tel" id="studentIdInput" placeholder="Telefon: 5XX XXX XX XX" maxlength="11" style="width:100%; margin-bottom:10px; text-align:center; font-size:1.05rem;">
+    <input type="password" id="studentPinInput" placeholder="4 Haneli PIN (Örn: 1453)" maxlength="4" inputmode="numeric" style="width:100%; text-align:center; font-size:1.15rem; letter-spacing:4px;">
+    <small style="display:block; color:#64748b; margin-top:8px; font-size:0.78rem;">İlk girişinizde belirlediğiniz 4 haneli PIN numaranıza tanımlanır.</small>
+    <div class="modal-actions">
+      <button id="btnSaveStudentId" class="btn-primary" onclick="saveStudentIdentity()">Doğrula ve Devam Et</button>
+      <button class="btn-secondary" onclick="closeUserLoginModal()">İptal</button>
+    </div>
+  </div>
+</div>
+
+<div id="adminAuthModal" class="modal">
+  <div class="modal-content">
+    <h3>🔒 Kütüphane Yönetim Girişi</h3>
+    <p>Süper Yönetici veya Şube Yöneticisi kullanıcı adı ve şifrenizi girin.</p>
+    <input type="text" id="adminUserInput" placeholder="Kullanıcı Adı (Örn: Halildemir72)" autocomplete="username" style="width:100%; margin-bottom:10px; text-align:center; font-size:1rem;">
+    <input type="password" id="adminPassInput" placeholder="Yönetici Şifresi" autocomplete="current-password" style="width:100%; text-align:center; font-size:1.1rem;" onkeydown="if(event.key==='Enter') verifyAdminPass()">
+    <div class="modal-actions">
+      <button id="btnVerifyAdmin" class="btn-primary" onclick="verifyAdminPass()">Giriş Yap</button>
+      <button class="btn-secondary" onclick="closeAdminAuthModal()">İptal</button>
+    </div>
+  </div>
+</div>
+
+<div id="myDeskModal" class="modal">
+  <div class="modal-content">
+    <h3 id="myDeskModalTitle">Masa İşlemleri</h3>
+    <p id="myDeskModalDesc"></p>
+    <div id="myDeskModalButtons" class="modal-actions"></div>
+  </div>
+</div>
+
+<div id="qrModal" class="modal">
+  <div class="modal-content">
+    <h3>📱 Kütüphane Giriş QR Kodu</h3>
+    <p>Öğrenciler kamerayla bu kodu okutarak doğrudan masa seçim sistemine girebilir.</p>
+    <img id="qrImage" src="" alt="Giriş QR Kodu" style="width:220px; height:220px; border:1px solid #e2e8f0; border-radius:12px; padding:8px; margin:8px auto; display:block;" />
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeQrModal()">Kapat</button>
+    </div>
+  </div>
+</div><!-- Firebase SDK (Compat v10) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 <script>
-  // ⚠️ KENDİ FIREBASE AYARLARINI BURAYA YAPIŞTIR (Önceki dosyadaki firebaseConfig objeni koruyabilirsin)
   const firebaseConfig = {
-    apiKey: "AIzaSyD-ORNEK-API-KEY-BURAYA",
-    authDomain: "akilli-kutuphane.firebaseapp.com",
-    projectId: "akilli-kutuphane",
-    storageBucket: "akilli-kutuphane.appspot.com",
-    messagingSenderId: "1234567890",
-    appId: "1:1234567890:web:abcdef123456"
+    apiKey: "AIzaSyBPytZ5jz_fpK0omkj91u1ugLt8moT51RA",
+    authDomain: "kutuphane-11624.firebaseapp.com",
+    databaseURL: "https://kutuphane-11624-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "kutuphane-11624",
+    storageBucket: "kutuphane-11624.firebasestorage.app",
+    messagingSenderId: "940702129235",
+    appId: "1:940702129235:web:015dbed57c21e87a883aa6"
   };
 
   firebase.initializeApp(firebaseConfig);
