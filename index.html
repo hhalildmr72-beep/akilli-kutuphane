@@ -122,6 +122,18 @@
       gap: 16px;
       border: 1px solid #94a3b8;
     }
+    .waitlist-banner {
+      display: none;
+      background: linear-gradient(90deg, #7c3aed, #5b21b6);
+      color: white;
+      padding: 16px 22px;
+      border-radius: 16px;
+      margin-bottom: 18px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 10px 25px rgba(124, 58, 237, 0.25);
+    }
     @keyframes pulseAlert {
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.008); }
@@ -285,7 +297,7 @@
       backdrop-filter: blur(4px); z-index: 999; align-items: center; justify-content: center; padding: 20px;
     }
     .modal-box {
-      background: white; border-radius: 20px; padding: 28px; max-width: 410px; width: 100%;
+      background: white; border-radius: 20px; padding: 28px; max-width: 420px; width: 100%;
       text-align: center; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
     }
     .modal-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
@@ -298,7 +310,7 @@
     <div class="brand-icon">🏛️</div>
     <div>
       <h1>Akıllı Kütüphane Sistemi</h1>
-      <span>Wi-Fi & GPS Hibrit Doğrulamalı Canlı Masa Platformu</span>
+      <span>Wi-Fi, GPS & PIN Doğrulamalı Canlı Masa Platformu</span>
     </div>
   </div>
   <div class="nav-btns">
@@ -309,6 +321,7 @@
 </header>
 
 <div class="container">
+  <!-- Ceza Uyarısı -->
   <div class="penalty-banner" id="penaltyBanner">
     <div>
       <div style="font-size:1.05rem; font-weight:800;">🚫 Rezervasyon Kısıtlaması (6 Saat Ceza)</div>
@@ -317,6 +330,18 @@
     <div class="countdown-badge" style="color:#1e293b;" id="penaltyTimerText">06:00:00</div>
   </div>
 
+  <!-- Bekleme Listesi (Kütüphane %100 Dolduğunda Açılır) -->
+  <div class="waitlist-banner" id="waitlistBanner">
+    <div>
+      <div style="font-size:1.05rem; font-weight:800;" id="waitlistTitle">⏳ Şu An Tüm Masalar Dolu (%100)</div>
+      <div style="font-size:0.86rem; opacity:0.95; margin-top:3px;" id="waitlistDesc">Sıraya girerseniz ilk boşalan masada sesli ve görsel bildirim alırsınız.</div>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <button id="btnJoinWaitlist" onclick="toggleWaitlist()" style="background:white; color:#5b21b6; border:none; padding:10px 16px; border-radius:10px; font-weight:800; cursor:pointer;">🔔 Sıraya Gir</button>
+    </div>
+  </div>
+
+  <!-- Ön Rezervasyon Bandı -->
   <div class="reserve-info-banner" id="myReserveBanner">
     <div>
       <div style="font-size:1.05rem; font-weight:800;">⏳ Ön Rezervasyon Aktif (45 Dk Varış Süresi)</div>
@@ -329,6 +354,7 @@
     </div>
   </div>
 
+  <!-- Kütüphaneden Uzaklaşma Uyarısı -->
   <div class="alert-banner" id="geoWarningBanner">
     <div>
       <div style="font-size:1.05rem; font-weight:800;">⚠️ Kütüphane Alanından Uzaklaştınız!</div>
@@ -340,10 +366,11 @@
     </div>
   </div>
 
+  <!-- Aktif Mola Bandı -->
   <div class="break-info-banner" id="myBreakInfoBanner">
     <div>
       <div style="font-size:1.05rem; font-weight:800;" id="myBreakBannerTitle">🍽️ Moladasınız</div>
-      <div style="font-size:0.86rem; opacity:0.95; margin-top:3px;">Masanız sizin adınıza korunuyor. Döndüğünüzde masanıza tıklayıp molayı sonlandırabilirsiniz.</div>
+      <div style="font-size:0.86rem; opacity:0.95; margin-top:3px;">Masanız sizin adınıza korunuyor. Bitime 5 dk kala sesli bildirim alırsınız.</div>
     </div>
     <div style="display:flex; align-items:center; gap:10px;">
       <div class="countdown-badge" style="color:#d97706;" id="myBreakTimerText">30:00</div>
@@ -351,6 +378,7 @@
     </div>
   </div>
 
+  <!-- Mola Süresi Doldu Bandı -->
   <div class="alert-banner" id="breakOverdueBanner">
     <div>
       <div style="font-size:1.05rem; font-weight:800;" id="breakOverdueTitle">🚨 Mola Süreniz Doldu!</div>
@@ -362,6 +390,7 @@
     </div>
   </div>
 
+  <!-- Üst İstatistik & Kontroller -->
   <div class="dashboard-card">
     <div class="top-bar">
       <div class="lib-selector">
@@ -370,7 +399,7 @@
         <span id="closingTimeBadge" style="font-size:0.8rem; font-weight:700; color:#64748b; background:#f1f5f9; padding:6px 10px; border-radius:8px;">🌙 Kapanış: Belirtilmedi</span>
       </div>
       <div class="badges">
-        <div class="user-pill" id="userIdentityBadge" onclick="openUserLoginModal(false)" title="Telefon numaranızı tanımlayın veya değiştirin">👤 Giriş Yapılmadı</div>
+        <div class="user-pill" id="userIdentityBadge" onclick="openUserLoginModal(false)" title="Telefon numaranızı ve PIN kodunuzu yönetin">👤 Giriş Yapılmadı</div>
         <div class="geo-pill" id="geoStatus" onclick="refreshVerification()" title="Konum ve Wi-Fi durumunu yenile">📍 Doğrulanıyor...</div>
         <div class="live-pill" id="connStatus"><span class="pulse-dot"></span> Bağlanıyor...</div>
       </div>
@@ -389,6 +418,7 @@
     </div>
   </div>
 
+  <!-- Öğrenci Masa Haritası -->
   <div class="dashboard-card" id="studentView">
     <h2 style="margin:0 0 6px; font-size:1.25rem; font-weight:800;">Kat & Masa Yerleşim Planı</h2>
     <p style="margin:0 0 16px; color:var(--muted); font-size:0.9rem;">Kütüphane içindeyken (Wi-Fi veya 200m GPS) boş masalara tıklayarak hemen oturabilir, uzaktayken <strong>45 dk ön rezervasyon</strong> alabilir, kendi masanıza tıklayarak <strong>1 kez kahve (30 dk)</strong> ve <strong>1 kez yemek (1 saat)</strong> molası verebilir veya çıkış yapabilirsiniz. <em>(Telefonu yanında olmayan öğrenciler danışmadan misafir kaydı yaptırabilir.)</em></p>
@@ -397,6 +427,7 @@
     <div id="desksContainer"></div>
   </div>
 
+  <!-- Yönetim Paneli -->
   <div class="dashboard-card admin-panel" id="adminView">
     <div class="admin-header-bar">
       <div>
@@ -420,7 +451,7 @@
         <div class="admin-box">
           <div>
             <h3>🪪 Telefonsuz Öğrenciye Masa Ata</h3>
-            <p>Telefonu yanında olmayan öğrenci için boş bir masa seçip öğrencinin adını veya danışma kart numarasını girerek oturum başlatın.</p>
+            <p>Telefonu yanında olmayan öğrenci için boş bir masa seçip öğrencinin adını veya danışma kart numarasını girerek oturum başlatın. <em>(Misafir oturumları unutulmaya karşı maksimum 4 saat sonunda otomatik boşalır.)</em></p>
             <div class="admin-row" style="margin-bottom:10px;">
               <select id="guestFloorSelect" onchange="populateGuestDeskSelect()" style="flex:1; min-width:130px;"></select>
               <select id="guestDeskSelect" style="flex:1; min-width:130px;"></select>
@@ -555,11 +586,12 @@
       <div class="admin-box">
         <div>
           <h3>🧪 Sistem & Ceza Test Simülasyonları</h3>
-          <p>Kurulum sonrası uzak mesafe uyarısını, sayaçları ve numara + cihaz çifte ceza sistemini hızlıca test edin.</p>
+          <p>Kurulum sonrası uzak mesafe uyarısını, sayaçları, sesli uyarıyı ve numara + cihaz çifte ceza sistemini hızlıca test edin.</p>
         </div>
         <div class="admin-row">
           <button class="btn-primary" onclick="toggleGeoSim()">🧪 Dışarıda / İçeride Simülasyonu</button>
           <button class="btn-warning" onclick="fastForwardMyBreak()">⚡ Aktif Sayacı 5 Saniyeye İndir</button>
+          <button class="btn-coffee" onclick="playAlertChime()">🔔 Uyarı Sesini Test Et</button>
           <button class="btn-secondary" onclick="clearMyPenalty()">🔓 Numara & Cihaz Cezasını Kaldır</button>
         </div>
       </div>
@@ -567,19 +599,22 @@
   </div>
 </div>
 
+<!-- Öğrenci Telefon + 4 Haneli PIN Giriş Modalı -->
 <div class="modal-overlay" id="userLoginModal" onclick="closeUserLoginModal()">
   <div class="modal-box" onclick="event.stopPropagation()">
-    <div style="font-size:2.4rem; margin-bottom:6px;">🪪</div>
-    <h3 style="margin:0 0 6px; font-weight:800;">Telefon Numarası Doğrulama</h3>
-    <p style="margin:0 0 14px; color:var(--muted); font-size:0.88rem;">Masa ayırmak için <strong>5XX</strong> ile başlayan 10 haneli geçerli cep telefonu numaranızı girin. Telefonunuz yanınızda değilse danışma görevlisinden misafir kaydı yaptırabilirsiniz.</p>
-    <input type="tel" id="userPhoneInput" placeholder="Örn: 5551234567" maxlength="11" style="width:100%; text-align:center; letter-spacing:1px;" onkeydown="if(event.key==='Enter') saveUserIdentity()" />
+    <div style="font-size:2.4rem; margin-bottom:6px;">🔐</div>
+    <h3 style="margin:0 0 6px; font-weight:800;">Telefon & Kişisel PIN Doğrulama</h3>
+    <p style="margin:0 0 14px; color:var(--muted); font-size:0.86rem;">Başkasının numaranızı kullanarak masanızı boşaltmasını önlemek için <strong>5XX</strong> ile başlayan numaranızı ve <strong>4 haneli kişisel PIN</strong> kodunuzu girin.</p>
+    <input type="tel" id="userPhoneInput" placeholder="Telefon (Örn: 5551234567)" maxlength="11" style="width:100%; text-align:center; letter-spacing:1px; margin-bottom:10px;" />
+    <input type="password" id="userPinInput" inputmode="numeric" placeholder="4 Haneli PIN (Örn: 1453)" maxlength="4" style="width:100%; text-align:center; letter-spacing:4px;" onkeydown="if(event.key==='Enter') saveUserIdentity()" />
     <div class="modal-actions">
-      <button class="btn-primary" onclick="saveUserIdentity()">Devam Et</button>
+      <button class="btn-primary" id="btnSaveIdentity" onclick="saveUserIdentity()">Doğrula ve Devam Et</button>
       <button class="btn-secondary" onclick="closeUserLoginModal()">İptal</button>
     </div>
   </div>
 </div>
 
+<!-- Yönetici Giriş Modalı -->
 <div class="modal-overlay" id="adminAuthModal" onclick="closeAdminAuthModal()">
   <div class="modal-box" onclick="event.stopPropagation()">
     <div style="font-size:2.4rem; margin-bottom:6px;">🔐</div>
@@ -593,6 +628,7 @@
   </div>
 </div>
 
+<!-- Masa İşlem Modalı -->
 <div class="modal-overlay" id="myDeskModal" onclick="closeMyDeskModal()">
   <div class="modal-box" onclick="event.stopPropagation()">
     <div style="font-size:2.4rem; margin-bottom:6px;">🪑</div>
@@ -602,6 +638,7 @@
   </div>
 </div>
 
+<!-- Giriş QR Modalı -->
 <div class="modal-overlay" id="qrModal" onclick="closeQrModal()">
   <div class="modal-box" onclick="event.stopPropagation()">
     <div style="font-size:2.4rem; margin-bottom:6px;">📱</div>
@@ -632,6 +669,47 @@
   const ALLOWED_RADIUS_METERS = 200;
   const PENALTY_DURATION_MS = 6 * 60 * 60 * 1000;
   const RESERVE_DURATION_MS = 45 * 60 * 1000;
+  const GUEST_MAX_DURATION_MS = 4 * 60 * 60 * 1000; // Misafir için max 4 saat oturum
+
+  // --- SESLİ UYARI & TİTREŞİM MOTORU ---
+  let fiveMinAlertPlayed = false;
+  let overdueAlertPlayed = false;
+  let isWaitingForFreeDesk = false;
+
+  function playAlertChime() {
+    try {
+      if (navigator.vibrate) navigator.vibrate([250, 100, 250, 100, 400]);
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const notes = [587.33, 880];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.22);
+        gain.gain.setValueAtTime(0.25, ctx.currentTime + i * 0.22);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.22 + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.22);
+        osc.stop(ctx.currentTime + i * 0.22 + 0.45);
+      });
+    } catch (e) {}
+  }
+
+  function sendBrowserNotification(title, body) {
+    playAlertChime();
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try { new Notification(title, { body }); } catch (e) {}
+    }
+  }
+
+  function requestNotificationPermission() {
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission().catch(() => {});
+    }
+  }
 
   // --- CİHAZ PARMAK İZİ ---
   function generateHardwareFingerprint() {
@@ -657,6 +735,7 @@
 
   const HW_ID = generateHardwareFingerprint();
   let USER_ID = localStorage.getItem('smart_lib_user_phone') || '';
+  let USER_PIN = localStorage.getItem('smart_lib_user_pin') || '';
   let userPenaltyUntil = 0;
   let devicePenaltyUntil = 0;
   let pendingDeskTarget = null;
@@ -694,14 +773,14 @@
   function updateUserIdentityBadge() {
     const el = document.getElementById('userIdentityBadge');
     if (!el) return;
-    if (USER_ID) {
+    if (USER_ID && USER_PIN) {
       const masked = USER_ID.slice(0, 3) + '***' + USER_ID.slice(-2);
-      el.innerText = `🪪 ${masked} (Değiştir)`;
+      el.innerText = `🪪 ${masked} • PIN Aktif`;
       el.style.background = '#ecfdf5';
       el.style.borderColor = '#6ee7b7';
       el.style.color = '#065f46';
     } else {
-      el.innerText = '👤 Numara Gir (Giriş Yap)';
+      el.innerText = '👤 Numara & PIN Gir';
       el.style.background = '#f1f5f9';
       el.style.borderColor = '#cbd5e1';
       el.style.color = '#0f172a';
@@ -752,6 +831,7 @@
   function openUserLoginModal(withPending = false) {
     if (!withPending) pendingDeskTarget = null;
     document.getElementById('userPhoneInput').value = USER_ID || '';
+    document.getElementById('userPinInput').value = USER_PIN || '';
     document.getElementById('userLoginModal').style.display = 'flex';
     setTimeout(() => document.getElementById('userPhoneInput').focus(), 100);
   }
@@ -761,10 +841,16 @@
     pendingDeskTarget = null;
   }
 
-  function saveUserIdentity() {
+  async function saveUserIdentity() {
     const cleaned = sanitizeUserId(document.getElementById('userPhoneInput').value);
+    const pin = String(document.getElementById('userPinInput').value || '').replace(/\D/g, '');
+
     if (!isValidTurkishPhone(cleaned)) {
       alert("❌ Geçersiz veya sahte telefon numarası!\n\nLütfen başında 0 olmadan 5XX ile başlayan 10 haneli geçerli Türkiye cep telefonu numaranızı girin (Örn: 5551234567).");
+      return;
+    }
+    if (!/^\d{4}$/.test(pin)) {
+      alert("❌ Lütfen 4 haneli rakamlardan oluşan kişisel bir PIN kodu girin (Örn: 1453).");
       return;
     }
     if (!canDeviceUsePhoneToday(cleaned)) {
@@ -772,17 +858,44 @@
       return;
     }
 
-    USER_ID = cleaned;
-    localStorage.setItem('smart_lib_user_phone', USER_ID);
-    updateUserIdentityBadge();
-    subscribePenalties();
+    const btn = document.getElementById('btnSaveIdentity');
+    btn.disabled = true;
+    btn.innerText = 'Kontrol Ediliyor...';
 
-    const target = pendingDeskTarget;
-    closeUserLoginModal();
-    renderUI();
+    try {
+      const pinDocRef = fsDb.collection('user_pins').doc(cleaned);
+      const pinSnap = await pinDocRef.get();
 
-    if (target) {
-      setTimeout(() => onDeskClick(target.fIdx, target.dIdx), 250);
+      if (pinSnap.exists && pinSnap.data().pin) {
+        if (String(pinSnap.data().pin) !== pin) {
+          alert("⛔ Hatalı PIN Kodu!\n\nBu telefon numarası daha önce farklı bir 4 haneli PIN ile kaydedilmiş. Başkasının numarasıyla işlem yapılamaz.");
+          return;
+        }
+      } else {
+        await pinDocRef.set({ pin, createdAt: Date.now() });
+      }
+
+      requestNotificationPermission();
+      USER_ID = cleaned;
+      USER_PIN = pin;
+      localStorage.setItem('smart_lib_user_phone', USER_ID);
+      localStorage.setItem('smart_lib_user_pin', USER_PIN);
+      updateUserIdentityBadge();
+      subscribePenalties();
+
+      const target = pendingDeskTarget;
+      closeUserLoginModal();
+      renderUI();
+
+      if (target) {
+        setTimeout(() => onDeskClick(target.fIdx, target.dIdx), 250);
+      }
+    } catch (e) {
+      console.error(e);
+      alert("Doğrulama sırasında bağlantı hatası oluştu, tekrar deneyin.");
+    } finally {
+      btn.disabled = false;
+      btn.innerText = 'Doğrula ve Devam Et';
     }
   }
 
@@ -806,6 +919,7 @@
         ownerId: d.ownerId || d.userId || null,
         ownerHwId: d.ownerHwId || null,
         guestName: d.guestName || null,
+        guestSince: d.guestSince || null,
         reservedUntil: d.reservedUntil || null,
         breakType: d.breakType || null,
         breakUntil: d.breakUntil || null,
@@ -849,6 +963,7 @@
           ownerId: d.ownerId,
           ownerHwId: d.ownerHwId || null,
           guestName: d.guestName || null,
+          guestSince: d.guestSince || null,
           reservedUntil: d.reservedUntil,
           breakType: d.breakType,
           breakUntil: d.breakUntil,
@@ -1070,7 +1185,7 @@
   }
 
   function findMyDesk() {
-    if (!USER_ID) return null;
+    if (!USER_ID || !USER_PIN) return null;
     for (const lib of libraries) {
       for (let fIdx = 0; fIdx < lib.floors.length; fIdx++) {
         const floor = lib.floors[fIdx];
@@ -1119,7 +1234,7 @@
     const floor = lib.floors[fIdx];
     const desk = floor.desks[dIdx];
 
-    if (USER_ID && desk.ownerId === USER_ID && desk.status !== 'free') {
+    if (USER_ID && USER_PIN && desk.ownerId === USER_ID && desk.status !== 'free') {
       openMyDeskModal(lib, floor, desk);
       return;
     }
@@ -1144,7 +1259,7 @@
       return;
     }
 
-    if (!USER_ID) {
+    if (!USER_ID || !USER_PIN) {
       pendingDeskTarget = { fIdx, dIdx };
       openUserLoginModal(true);
       return;
@@ -1166,17 +1281,19 @@
     }
 
     if (isInsideLib(lib)) {
-      await claimDeskTransaction(lib.id, fIdx, dIdx, {
+      const ok = await claimDeskTransaction(lib.id, fIdx, dIdx, {
         status: 'busy',
         ownerId: USER_ID,
         ownerHwId: HW_ID,
         guestName: null,
+        guestSince: null,
         reservedUntil: null,
         breakType: null,
         breakUntil: null,
         coffeeUsed: false,
         mealUsed: false
       });
+      if (ok) isWaitingForFreeDesk = false;
     } else {
       const distText = (userCoords && lib.lat !== null)
         ? `(${Math.round(getDistance(userCoords.lat, userCoords.lng, lib.lat, lib.lng))}m uzaktasınız)`
@@ -1188,17 +1305,19 @@
       );
       if (!ok) return;
 
-      await claimDeskTransaction(lib.id, fIdx, dIdx, {
+      const claimed = await claimDeskTransaction(lib.id, fIdx, dIdx, {
         status: 'reserved',
         ownerId: USER_ID,
         ownerHwId: HW_ID,
         guestName: null,
+        guestSince: null,
         reservedUntil: Date.now() + RESERVE_DURATION_MS,
         breakType: null,
         breakUntil: null,
         coffeeUsed: false,
         mealUsed: false
       });
+      if (claimed) isWaitingForFreeDesk = false;
     }
   }
 
@@ -1245,6 +1364,9 @@
     const mine = findMyDesk();
     if (!mine) return;
     const { lib, desk } = mine;
+    requestNotificationPermission();
+    fiveMinAlertPlayed = false;
+    overdueAlertPlayed = false;
 
     if (type === 'coffee') {
       if (desk.coffeeUsed) return alert("Kahve molası hakkınızı bu oturumda zaten kullandınız.");
@@ -1267,6 +1389,8 @@
   function endMyBreak() {
     const mine = findMyDesk();
     if (!mine) return;
+    fiveMinAlertPlayed = false;
+    overdueAlertPlayed = false;
     mine.desk.status = 'busy';
     mine.desk.breakType = null;
     mine.desk.breakUntil = null;
@@ -1276,6 +1400,8 @@
   function leaveMyDeskNow() {
     const mine = findMyDesk();
     if (!mine) return;
+    fiveMinAlertPlayed = false;
+    overdueAlertPlayed = false;
     resetDeskFields(mine.desk);
     geoLeaveSeconds = 0;
     saveLibrary(mine.lib);
@@ -1286,6 +1412,7 @@
     desk.ownerId = null;
     desk.ownerHwId = null;
     desk.guestName = null;
+    desk.guestSince = null;
     desk.reservedUntil = null;
     desk.breakType = null;
     desk.breakUntil = null;
@@ -1323,6 +1450,15 @@
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   }
 
+  function toggleWaitlist() {
+    requestNotificationPermission();
+    isWaitingForFreeDesk = !isWaitingForFreeDesk;
+    if (isWaitingForFreeDesk) {
+      alert("🔔 Sıraya alındınız! İlk masa boşaldığında sesli ve görsel bildirim alacaksınız (sayfayı açık tutun).");
+    }
+    renderUI();
+  }
+
   function updateTimers() {
     const now = Date.now();
     const nowDate = new Date(now);
@@ -1335,17 +1471,27 @@
 
       for (const floor of lib.floors) {
         for (const desk of floor.desks) {
+          // 1) Ön rezervasyon süresi dolduysa ceza yaz ve masayı boşalt
           if (desk.status === 'reserved' && desk.reservedUntil && now >= desk.reservedUntil) {
             if (desk.ownerId || desk.ownerHwId) {
               setDualCloudPenalty(desk.ownerId, desk.ownerHwId, PENALTY_DURATION_MS);
             }
             if ((USER_ID && desk.ownerId === USER_ID) || (desk.ownerHwId && desk.ownerHwId === HW_ID)) {
+              playAlertChime();
               alert("⛔ 45 dakikalık ön rezervasyon süreniz doldu ve kütüphaneye gelmediğiniz için masanız iptal edildi. Numaranız ve cihazınız 6 saat boyunca masa ayıramaz.");
             }
             resetDeskFields(desk);
             dirtyLib = lib;
           }
+
+          // 2) Mola + 2 dk ek süre dolduysa masayı boşalt
           if (desk.status === 'break' && desk.breakUntil && now >= desk.breakUntil + 120000) {
+            resetDeskFields(desk);
+            dirtyLib = lib;
+          }
+
+          // 3) Misafir oturumu max 4 saati aştıysa unutulmaya karşı otomatik boşalt
+          if (desk.guestName && desk.guestSince && desk.status !== 'free' && (now - desk.guestSince >= GUEST_MAX_DURATION_MS)) {
             resetDeskFields(desk);
             dirtyLib = lib;
           }
@@ -1399,10 +1545,21 @@
         document.getElementById('myBreakBannerTitle').innerText =
           desk.breakType === 'coffee' ? '☕ Kahve Molasındasınız' : '🍽️ Yemek Molasındasınız';
         document.getElementById('myBreakTimerText').innerText = formatDuration(rem);
+
+        // Bitime 5 dakika (300.000 ms) kala sesli uyarı & bildirim
+        if (rem <= 300000 && !fiveMinAlertPlayed) {
+          fiveMinAlertPlayed = true;
+          sendBrowserNotification("⏰ Mola Bitimine 5 Dakika Kaldı!", "Masanızın boşa düşmemesi için kütüphaneye dönmeyi unutmayın.");
+        }
       } else {
         breakOverBanner.style.display = 'flex';
         const grace = (desk.breakUntil + 120000) - now;
         document.getElementById('breakGraceTimerText').innerText = formatDuration(grace);
+
+        if (!overdueAlertPlayed) {
+          overdueAlertPlayed = true;
+          sendBrowserNotification("🚨 Mola Süreniz Doldu!", "2 dakika içinde masanıza dönüp onay vermezseniz masanız boşa düşecek!");
+        }
       }
       return;
     }
@@ -1413,6 +1570,7 @@
         geoBanner.style.display = 'flex';
         const left = Math.max(0, 120 - geoLeaveSeconds);
         document.getElementById('countdownText').innerText = formatDuration(left * 1000);
+        if (geoLeaveSeconds === 1) playAlertChime();
         if (geoLeaveSeconds >= 120) {
           leaveMyDeskNow();
         }
@@ -1444,7 +1602,8 @@
       lib.floors.forEach((f, fIdx) => {
         f.desks.forEach((d, dIdx) => {
           if (d.status !== 'free') {
-            const label = d.guestName ? `🪪 ${d.guestName}` : (d.ownerId || 'Öğrenci');
+            const minsAgo = d.guestSince ? ` • ${Math.floor((Date.now() - d.guestSince) / 60000)} dk` : '';
+            const label = d.guestName ? `🪪 ${d.guestName}${minsAgo}` : (d.ownerId || 'Öğrenci');
             const st = d.status === 'break'
               ? (d.breakType === 'coffee' ? ' [☕ Kahve Molası]' : ' [🍽️ Yemek Molası]')
               : (d.status === 'reserved' ? ' [⏳ Ön Rezerve]' : '');
@@ -1500,7 +1659,8 @@
       btnMeal.disabled = true;
       btnEndBreak.style.display = 'none';
     } else {
-      infoEl.innerText = `Durum: Masada Aktif | Kalan Haklar: Kahve (${desk.coffeeUsed ? '0' : '1'}/1), Yemek (${desk.mealUsed ? '0' : '1'}/1)`;
+      const elapsedInfo = desk.guestSince ? ` | Oturum Süresi: ${Math.floor((Date.now() - desk.guestSince) / 60000)} / 240 dk` : '';
+      infoEl.innerText = `Durum: Masada Aktif | Haklar: Kahve (${desk.coffeeUsed ? '0' : '1'}/1), Yemek (${desk.mealUsed ? '0' : '1'}/1)${elapsedInfo}`;
       btnCoffee.disabled = desk.coffeeUsed;
       btnMeal.disabled = desk.mealUsed;
       btnEndBreak.style.display = 'none';
@@ -1587,6 +1747,7 @@
       ownerId: 'GUEST_' + Date.now(),
       ownerHwId: null,
       guestName: guestLabel,
+      guestSince: Date.now(),
       reservedUntil: null,
       breakType: null,
       breakUntil: null,
@@ -1646,6 +1807,33 @@
       });
     });
 
+    // Bekleme Listesi (Sıra Sistemi) Kontrolü
+    const wlBanner = document.getElementById('waitlistBanner');
+    const wlBtn = document.getElementById('btnJoinWaitlist');
+    const wlTitle = document.getElementById('waitlistTitle');
+    const wlDesc = document.getElementById('waitlistDesc');
+    const mine = findMyDesk();
+
+    if (total > 0 && free === 0 && !mine) {
+      wlBanner.style.display = 'flex';
+      if (isWaitingForFreeDesk) {
+        wlTitle.innerText = '🔔 Boş Masa Sırasındasınız';
+        wlDesc.innerText = 'Bir öğrenci çıkış yaptığı anda sesli uyarı alacaksınız. Sayfayı açık tutun.';
+        wlBtn.innerText = '❌ Sıradan Çık';
+      } else {
+        wlTitle.innerText = '⏳ Şu An Tüm Masalar Dolu (%100)';
+        wlDesc.innerText = 'Sıraya girerseniz ilk boşalan masada sesli ve görsel bildirim alırsınız.';
+        wlBtn.innerText = '🔔 Sıraya Gir';
+      }
+    } else {
+      if (free > 0 && isWaitingForFreeDesk) {
+        isWaitingForFreeDesk = false;
+        sendBrowserNotification("🎉 Boş Masa Açıldı!", `${lib.name} şubesinde ${free} adet boş masa var! Hemen haritadan seçin.`);
+        alert(`🎉 Müjde! ${lib.name} şubesinde boş masa açıldı (${free} boş masa). Hemen haritadan seçebilirsiniz!`);
+      }
+      wlBanner.style.display = 'none';
+    }
+
     document.getElementById('statsBar').innerHTML = `
       <div class="stat-card"><small>Toplam Masa</small><div class="num">${total}</div></div>
       <div class="stat-card" style="border-color:#6ee7b7;"><small style="color:#059669;">Boş Masa</small><div class="num" style="color:#059669;">${free}</div></div>
@@ -1671,7 +1859,7 @@
 
       const fFree = floor.desks.filter(d => d.status === 'free').length;
       const desksHtml = floor.desks.map((d, dIdx) => {
-        const isMine = USER_ID && d.ownerId === USER_ID && d.status !== 'free';
+        const isMine = USER_ID && USER_PIN && d.ownerId === USER_ID && d.status !== 'free';
         let icon = '🟢', statusText = 'Boş', subText = 'Tıkla & Ayır';
 
         if (d.status === 'reserved') {
@@ -1715,6 +1903,7 @@
   function onLibraryChange() {
     selectedLibId = document.getElementById('libSelect').value;
     selectedFloorIdx = 'ALL';
+    isWaitingForFreeDesk = false;
     renderUI();
   }
 
@@ -1820,6 +2009,7 @@
       ownerId: null,
       ownerHwId: null,
       guestName: null,
+      guestSince: null,
       reservedUntil: null,
       breakType: null,
       breakUntil: null,
@@ -1864,6 +2054,7 @@
         ownerId: null,
         ownerHwId: null,
         guestName: null,
+        guestSince: null,
         reservedUntil: null,
         breakType: null,
         breakUntil: null,
@@ -1909,6 +2100,8 @@
       saveLibrary(mine.lib);
       alert("⚡ Ön rezervasyon süreniz 5 saniyeye indirildi!");
     } else if (mine.desk.status === 'break') {
+      fiveMinAlertPlayed = false;
+      overdueAlertPlayed = false;
       mine.desk.breakUntil = Date.now() + 5000;
       saveLibrary(mine.lib);
       alert("⚡ Mola süreniz 5 saniyeye indirildi!");
