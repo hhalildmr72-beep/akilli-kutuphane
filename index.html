@@ -708,7 +708,7 @@
       const msgBuffer = new TextEncoder().encode(text);
       const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
       const hashArray = Array.from(new Uint8Array(hashBuffer));
-      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+      return hashArray.map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
     } catch (e) {
       let h = 0x811c9dc5;
       for (let i = 0; i < text.length; i++) {
@@ -740,7 +740,7 @@
   function sendBrowserNotification(title, body) {
     playAlertChime();
     if ("Notification" in window && Notification.permission === "granted") {
-      try { new Notification(title, { body }); } catch (e) {}
+      try { new Notification(title, { body: body }); } catch (e) {}
     }
   }
 
@@ -787,8 +787,8 @@
   let lastUserActivityAt = Date.now();
   let isActionPending = false;
 
-  ['click', 'touchstart', 'keydown', 'scroll'].forEach(evt => {
-    window.addEventListener(evt, () => {
+  ['click', 'touchstart', 'keydown', 'scroll'].forEach(function(evt) {
+    window.addEventListener(evt, function() {
       lastUserActivityAt = Date.now();
       if (isLiveStreamSleeping) wakeUpLiveStream();
     }, { passive: true });
@@ -809,7 +809,7 @@
   async function fetchPublicIp() {
     try {
       const controller = new AbortController();
-      const t = setTimeout(() => controller.abort(), 3500);
+      const t = setTimeout(function() { controller.abort(); }, 3500);
       const res = await fetch('https://api.ipify.org?format=json', { signal: controller.signal });
       clearTimeout(t);
       const data = await res.json();
@@ -820,11 +820,11 @@
   function requestGpsLocation() {
     if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(
-      pos => {
+      function(pos) {
         userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
         renderUI();
       },
-      () => { renderUI(); },
+      function() { renderUI(); },
       { enableHighAccuracy: true, timeout: 7000, maximumAge: 15000 }
     );
   }
@@ -868,8 +868,8 @@
     if (isWifiMatched(lib)) return '📶 Kütüphane Wi-Fi Doğrulandı';
     if (hasGpsLock && userCoords) {
       const dist = Math.round(calculateDistanceMeters(userCoords.lat, userCoords.lng, lib.lat, lib.lng));
-      if (dist <= ALLOWED_RADIUS_METERS) return `📍 Kütüphane İçindesiniz (${dist}m)`;
-      return `⚠️ Alan Dışındasınız (${dist}m)`;
+      if (dist <= ALLOWED_RADIUS_METERS) return '📍 Kütüphane İçindesiniz (' + dist + 'm)';
+      return '⚠️ Alan Dışındasınız (' + dist + 'm)';
     }
     return '⚠️ Konum / Wi-Fi Doğrulanamadı';
   }
@@ -881,17 +881,17 @@
     updateLiveSyncBadge();
 
     unsubscribeLibs = fsDb.collection('libraries').onSnapshot(
-      async snapshot => {
+      async function(snapshot) {
         document.getElementById('loadingOverlay').style.display = 'none';
         if (snapshot.empty) {
           await seedDefaultLibrary();
           return;
         }
         const prevFreeCount = getSelectedLibFreeCount();
-        libraries = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        libraries.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        libraries = snapshot.docs.map(function(doc) { return Object.assign({ id: doc.id }, doc.data()); });
+        libraries.sort(function(a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
 
-        if (!selectedLibId || !libraries.some(l => l.id === selectedLibId)) {
+        if (!selectedLibId || !libraries.some(function(l) { return l.id === selectedLibId; })) {
           selectedLibId = libraries[0].id;
           localStorage.setItem('kutuphane_selected_lib', selectedLibId);
         }
@@ -905,7 +905,7 @@
 
         renderUI();
       },
-      err => {
+      function(err) {
         document.getElementById('loadingOverlay').style.display = 'none';
         console.error("Firestore dinleme hatası:", err);
       }
@@ -932,30 +932,27 @@
   }
 
   async function seedDefaultLibrary() {
-    const defaultFloors = [
-      {
-        id: 'f1',
-        name: 'Zemin Kat - Genel Salon',
-        desks: Array.from({ length: 12 }, (_, i) => ({
-          id: 'z_' + (i + 1),
-          name: 'Masa ' + (i + 1),
-          status: 'free',
-          ownerId: '',
-          deviceId: '',
-          guestName: '',
-          breakType: '',
-          breakUntil: 0,
-          reservedUntil: 0,
-          occupiedAt: 0,
-          usedCoffeeBreak: false,
-          usedMealBreak: false,
-          issueNote: ''
-        }))
-      }
-    ];
+    const defaultDesks = [];
+    for (let i = 0; i < 12; i++) {
+      defaultDesks.push({
+        id: 'z_' + (i + 1),
+        name: 'Masa ' + (i + 1),
+        status: 'free',
+        ownerId: '',
+        deviceId: '',
+        guestName: '',
+        breakType: '',
+        breakUntil: 0,
+        reservedUntil: 0,
+        occupiedAt: 0,
+        usedCoffeeBreak: false,
+        usedMealBreak: false,
+        issueNote: ''
+      });
+    }
     const ref = await fsDb.collection('libraries').add({
       name: 'Merkez Halk Kütüphanesi',
-      floors: defaultFloors,
+      floors: [{ id: 'f1', name: 'Zemin Kat - Genel Salon', desks: defaultDesks }],
       wifiIp: '',
       lat: null,
       lng: null,
@@ -971,14 +968,16 @@
 
   // --- YARDIMCI BULUCULAR ---
   function getSelectedLibrary() {
-    return libraries.find(l => l.id === selectedLibId) || libraries[0] || null;
+    return libraries.find(function(l) { return l.id === selectedLibId; }) || libraries[0] || null;
   }
 
   function getSelectedLibFreeCount() {
     const lib = getSelectedLibrary();
     if (!lib || !lib.floors) return 0;
     let c = 0;
-    lib.floors.forEach(f => f.desks.forEach(d => { if (d.status === 'free') c++; }));
+    lib.floors.forEach(function(f) {
+      f.desks.forEach(function(d) { if (d.status === 'free') c++; });
+    });
     return c;
   }
 
@@ -988,7 +987,7 @@
       for (const floor of (lib.floors || [])) {
         for (const desk of (floor.desks || [])) {
           if (desk.status !== 'free' && desk.ownerId === USER_ID) {
-            return { lib, floor, desk };
+            return { lib: lib, floor: floor, desk: desk };
           }
         }
       }
@@ -997,7 +996,7 @@
   }
 
   // --- ÖĞRENCİ KİMLİK & PIN DOĞRULAMA ---
-  function openUserLoginModal(autoSelectAfter = false) {
+  function openUserLoginModal(autoSelectAfter) {
     pendingDeskSelection = autoSelectAfter ? pendingDeskSelection : null;
     document.getElementById('studentIdInput').value = USER_ID || '';
     document.getElementById('studentPinInput').value = '';
@@ -1033,7 +1032,7 @@
         const now = Date.now();
         if (data.lockedUntil && data.lockedUntil > now) {
           const minLeft = Math.ceil((data.lockedUntil - now) / 60000);
-          return alert(`⛔ Çok fazla hatalı PIN denemesi! Lütfen ${minLeft} dakika sonra tekrar deneyin.`);
+          return alert('⛔ Çok fazla hatalı PIN denemesi! Lütfen ' + minLeft + ' dakika sonra tekrar deneyin.');
         }
         if (data.pinHash !== pinHash) {
           const attempts = (data.failedAttempts || 0) + 1;
@@ -1050,7 +1049,7 @@
         }
       } else {
         await pinRef.set({
-          pinHash,
+          pinHash: pinHash,
           failedAttempts: 0,
           lockedUntil: 0,
           createdAt: Date.now()
@@ -1067,9 +1066,9 @@
       renderUI();
 
       if (pendingDeskSelection) {
-        const { libId, floorId, deskId } = pendingDeskSelection;
+        const sel = pendingDeskSelection;
         pendingDeskSelection = null;
-        handleDeskClick(libId, floorId, deskId);
+        handleDeskClick(sel.libId, sel.floorId, sel.deskId);
       }
     } catch (err) {
       alert("PIN doğrulama hatası: " + err.message);
@@ -1086,7 +1085,7 @@
       if (USER_ID) checks.push(fsDb.collection('penalties').doc('usr_' + USER_ID).get());
       const snaps = await Promise.all(checks);
       let maxUntil = 0;
-      snaps.forEach(s => {
+      snaps.forEach(function(s) {
         if (s.exists && s.data().until > now) {
           maxUntil = Math.max(maxUntil, s.data().until);
         }
@@ -1098,8 +1097,8 @@
   async function applyNoShowPenalty(ownerId, devId) {
     const until = Date.now() + PENALTY_DURATION_MS;
     try {
-      if (devId) await fsDb.collection('penalties').doc('dev_' + devId).set({ until });
-      if (ownerId) await fsDb.collection('penalties').doc('usr_' + ownerId).set({ until });
+      if (devId) await fsDb.collection('penalties').doc('dev_' + devId).set({ until: until });
+      if (ownerId) await fsDb.collection('penalties').doc('usr_' + ownerId).set({ until: until });
       if (devId === DEVICE_ID || ownerId === USER_ID) {
         activePenaltyUntil = until;
       }
@@ -1112,7 +1111,7 @@
     if (isActionPending) return;
 
     if (!USER_ID || !USER_PIN_HASH) {
-      pendingDeskSelection = { libId, floorId, deskId };
+      pendingDeskSelection = { libId: libId, floorId: floorId, deskId: deskId };
       openUserLoginModal(true);
       return;
     }
@@ -1122,10 +1121,10 @@
       return alert("⛔ Ön rezervasyon süresinde gelmediğiniz için 6 saatlik cezanız devam ediyor.");
     }
 
-    const lib = libraries.find(l => l.id === libId);
+    const lib = libraries.find(function(l) { return l.id === libId; });
     if (!lib) return;
-    const floor = lib.floors.find(f => f.id === floorId);
-    const desk = floor ? floor.desks.find(d => d.id === deskId) : null;
+    const floor = lib.floors.find(function(f) { return f.id === floorId; });
+    const desk = floor ? floor.desks.find(function(d) { return d.id === deskId; }) : null;
     if (!desk) return;
 
     if (desk.status !== 'free' && desk.ownerId === USER_ID) {
@@ -1139,26 +1138,26 @@
 
     const existing = findMyActiveDesk();
     if (existing) {
-      return alert(`Zaten aktif bir masanız var (${existing.lib.name} - ${existing.desk.name}). Önce mevcut masanızdan çıkış yapmalısınız.`);
+      return alert('Zaten aktif bir masanız var (' + existing.lib.name + ' - ' + existing.desk.name + '). Önce mevcut masanızdan çıkış yapmalısınız.');
     }
 
     const inside = isInsideLib(lib);
     const mode = inside ? 'busy' : 'reserved';
     const confirmMsg = inside
-      ? `${floor.name} - ${desk.name} masasını hemen teslim almak istiyor musunuz?`
-      : `Şu an kütüphane dışındasınız. ${desk.name} masasını 45 dakikalığına ÖN REZERVE etmek istiyor musunuz?\n\n⚠️ Uyarı: 45 dakika içinde kütüphaneye gelip onaylamazsanız 6 saat ceza uygulanır.`;
+      ? floor.name + ' - ' + desk.name + ' masasını hemen teslim almak istiyor musunuz?'
+      : 'Şu an kütüphane dışındasınız. ' + desk.name + ' masasını 45 dakikalığına ÖN REZERVE etmek istiyor musunuz?\n\n⚠️ Uyarı: 45 dakika içinde kütüphaneye gelip onaylamazsanız 6 saat ceza uygulanır.';
 
     if (!confirm(confirmMsg)) return;
 
     isActionPending = true;
     try {
       const libRef = fsDb.collection('libraries').doc(libId);
-      await fsDb.runTransaction(async tx => {
+      await fsDb.runTransaction(async function(tx) {
         const doc = await tx.get(libRef);
         if (!doc.exists) throw new Error("Şube bulunamadı.");
         const data = doc.data();
-        const targetFloor = data.floors.find(f => f.id === floorId);
-        const targetDesk = targetFloor ? targetFloor.desks.find(d => d.id === deskId) : null;
+        const targetFloor = data.floors.find(function(f) { return f.id === floorId; });
+        const targetDesk = targetFloor ? targetFloor.desks.find(function(d) { return d.id === deskId; }) : null;
         if (!targetDesk || targetDesk.status !== 'free') {
           throw new Error("Üzgünüz, bu masa az önce başka bir öğrenci tarafından alındı!");
         }
@@ -1197,44 +1196,155 @@
   }
 
   function openMyDeskModal(lib, floor, desk) {
-    document.getElementById('myDeskModalTitle').innerText = `${desk.name} (${floor.name})`;
+    document.getElementById('myDeskModalTitle').innerText = desk.name + ' (' + floor.name + ')';
     const btnBox = document.getElementById('myDeskModalButtons');
     btnBox.innerHTML = '';
 
     if (desk.status === 'reserved') {
       document.getElementById('myDeskModalDesc').innerText = "Ön rezervasyonunuz aktif. Kütüphane alanına girdiğinizde onaylayarak oturumu başlatın.";
-      btnBox.innerHTML = `
-        <button class="btn-success" onclick="closeMyDeskModal(); confirmArrivalManually();">📍 Kütüphaneye Geldim (Onayla)</button>
-        <button class="btn-danger" onclick="closeMyDeskModal(); leaveMyDeskNow();">❌ Rezervasyonu İptal Et</button>
-        <button class="btn-secondary" onclick="closeMyDeskModal()">Kapat</button>
-      `;
+      btnBox.innerHTML =
+        '<button class="btn-success" onclick="closeMyDeskModal(); confirmArrivalManually();">📍 Kütüphaneye Geldim (Onayla)</button>' +
+        '<button class="btn-danger" onclick="closeMyDeskModal(); leaveMyDeskNow();">❌ Rezervasyonu İptal Et</button>' +
+        '<button class="btn-secondary" onclick="closeMyDeskModal()">Kapat</button>';
     } else if (desk.status === 'break') {
       document.getElementById('myDeskModalDesc').innerText = "Şu an moladasınız. Masanıza döndüğünüzde molayı bitirin.";
-      btnBox.innerHTML = `
-        <button class="btn-success" onclick="closeMyDeskModal(); endMyBreak();">✅ Masaya Döndüm (Molayı Bitir)</button>
-        <button class="btn-danger" onclick="closeMyDeskModal(); leaveMyDeskNow();">🚪 Kütüphaneden Çıkış Yap</button>
-        <button class="btn-secondary" onclick="closeMyDeskModal()">Kapat</button>
-      `;
+      btnBox.innerHTML =
+        '<button class="btn-success" onclick="closeMyDeskModal(); endMyBreak();">✅ Masaya Döndüm (Molayı Bitir)</button>' +
+        '<button class="btn-danger" onclick="closeMyDeskModal(); leaveMyDeskNow();">🚪 Kütüphaneden Çıkış Yap</button>' +
+        '<button class="btn-secondary" onclick="closeMyDeskModal()">Kapat</button>';
     } else {
       document.getElementById('myDeskModalDesc').innerText = "Oturumunuz aktif. Kısa süreli ayrılacaksanız mola hakkınızı kullanabilirsiniz.";
       const coffeeDisabled = desk.usedCoffeeBreak ? 'disabled' : '';
       const mealDisabled = desk.usedMealBreak ? 'disabled' : '';
-      btnBox.innerHTML = `
-        <button class="btn-coffee" ${coffeeDisabled} onclick="closeMyDeskModal(); startMy// --- ZAMANLAYICILAR & OTOMATİK TEMİZLİK ---
+      btnBox.innerHTML =
+        '<button class="btn-coffee" ' + coffeeDisabled + ' onclick="closeMyDeskModal(); startMyBreak(\'coffee\');">☕ Kahve Molası (30 Dk) ' + (desk.usedCoffeeBreak ? '(Kullanıldı)' : '') + '</button>' +
+        '<button class="btn-warning" ' + mealDisabled + ' onclick="closeMyDeskModal(); startMyBreak(\'meal\');">🍽️ Yemek Molası (1 Saat) ' + (desk.usedMealBreak ? '(Kullanıldı)' : '') + '</button>' +
+        '<button class="btn-secondary" onclick="closeMyDeskModal(); reportDeskIssue(\'' + lib.id + '\', \'' + floor.id + '\', \'' + desk.id + '\');">🛠️ Masa Sorunu Bildir (Priz / Sandalye)</button>' +
+        '<button class="btn-danger" onclick="closeMyDeskModal(); leaveMyDeskNow();">🚪 Masayı Boşalt ve Çıkış Yap</button>' +
+        '<button class="btn-secondary" onclick="closeMyDeskModal()">Kapat</button>';
+    }
+    document.getElementById('myDeskModal').style.display = 'flex';
+  }
+
+  function closeMyDeskModal() {
+    document.getElementById('myDeskModal').style.display = 'none';
+  }
+
+  async function confirmArrivalManually() {
+    const active = findMyActiveDesk();
+    if (!active) return;
+    if (!isInsideLib(active.lib)) {
+      return alert("⚠️ Henüz kütüphane Wi-Fi ağına veya 250 metre GPS alanına girmediniz. Lütfen kütüphaneye girdikten sonra onaylayın.");
+    }
+    await updateMyDeskState(active.lib.id, active.floor.id, active.desk.id, function(d) {
+      d.status = 'busy';
+      d.reservedUntil = 0;
+      d.occupiedAt = Date.now();
+    });
+    alert("✅ Hoş geldiniz! Masa oturumunuz resmen başlatıldı.");
+  }
+
+  async function startMyBreak(type) {
+    const active = findMyActiveDesk();
+    if (!active) return;
+    const duration = type === 'coffee' ? (30 * 60 * 1000) : (60 * 60 * 1000);
+    await updateMyDeskState(active.lib.id, active.floor.id, active.desk.id, function(d) {
+      if (type === 'coffee' && d.usedCoffeeBreak) throw new Error("Kahve molası hakkınızı zaten kullandınız.");
+      if (type === 'meal' && d.usedMealBreak) throw new Error("Yemek molası hakkınızı zaten kullandınız.");
+      d.status = 'break';
+      d.breakType = type;
+      d.breakUntil = Date.now() + duration;
+      if (type === 'coffee') d.usedCoffeeBreak = true;
+      if (type === 'meal') d.usedMealBreak = true;
+    });
+    fiveMinWarnPlayed = false;
+    overdueAlertPlayed = false;
+    geoLeaveSeconds = 0;
+  }
+
+  async function endMyBreak() {
+    const active = findMyActiveDesk();
+    if (!active) return;
+    if (!isInsideLib(active.lib)) {
+      return alert("⚠️ Molayı bitirmek için kütüphane Wi-Fi veya 250m alanına dönmüş olmalısınız.");
+    }
+    await updateMyDeskState(active.lib.id, active.floor.id, active.desk.id, function(d) {
+      d.status = 'busy';
+      d.breakType = '';
+      d.breakUntil = 0;
+    });
+    geoLeaveSeconds = 0;
+    fiveMinWarnPlayed = false;
+    overdueAlertPlayed = false;
+  }
+
+  async function leaveMyDeskNow() {
+    const active = findMyActiveDesk();
+    if (!active) return;
+    await updateMyDeskState(active.lib.id, active.floor.id, active.desk.id, function(d) {
+      resetDeskFields(d);
+    });
+    geoLeaveSeconds = 0;
+  }
+
+  async function reportDeskIssue(libId, floorId, deskId) {
+    const note = prompt("Masadaki sorunu kısaca yazın (Örn: Priz çalışmıyor, sandalye kırık):");
+    if (!note || !note.trim()) return;
+    await updateMyDeskState(libId, floorId, deskId, function(d) {
+      d.issueNote = note.trim().substring(0, 120);
+    }, true);
+    alert("🛠️ Sorun bildiriminiz danışma ekranına iletildi. Teşekkürler!");
+  }
+
+  function resetDeskFields(d) {
+    d.status = 'free';
+    d.ownerId = '';
+    d.deviceId = '';
+    d.guestName = '';
+    d.breakType = '';
+    d.breakUntil = 0;
+    d.reservedUntil = 0;
+    d.occupiedAt = 0;
+    d.usedCoffeeBreak = false;
+    d.usedMealBreak = false;
+  }
+
+  async function updateMyDeskState(libId, floorId, deskId, mutatorFn, skipOwnerCheck) {
+    if (isActionPending) return;
+    isActionPending = true;
+    try {
+      const libRef = fsDb.collection('libraries').doc(libId);
+      await fsDb.runTransaction(async function(tx) {
+        const doc = await tx.get(libRef);
+        if (!doc.exists) return;
+        const data = doc.data();
+        const floor = data.floors.find(function(f) { return f.id === floorId; });
+        const desk = floor ? floor.desks.find(function(d) { return d.id === deskId; }) : null;
+        if (!desk) return;
+        if (!skipOwnerCheck && desk.ownerId !== USER_ID) return;
+        mutatorFn(desk);
+        tx.update(libRef, { floors: data.floors });
+      });
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      isActionPending = false;
+    }
+  }// --- ZAMANLAYICILAR & OTOMATİK TEMİZLİK ---
   function formatDuration(ms) {
     const totalSec = Math.max(0, Math.floor(ms / 1000));
     const h = Math.floor(totalSec / 3600);
     const m = Math.floor((totalSec % 3600) / 60);
     const s = totalSec % 60;
-    if (h > 0) return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    if (h > 0) return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
   }
 
   async function runBackgroundCleanup() {
     if (isActionPending || libraries.length === 0) return;
     const now = Date.now();
     const nowDate = new Date(now);
-    const curHHMM = `${String(nowDate.getHours()).padStart(2, '0')}:${String(nowDate.getMinutes()).padStart(2, '0')}`;
+    const curHHMM = String(nowDate.getHours()).padStart(2, '0') + ':' + String(nowDate.getMinutes()).padStart(2, '0');
 
     for (const lib of libraries) {
       let changed = false;
@@ -1315,9 +1425,11 @@
 
     if (!active) return;
 
-    const { lib, floor, desk } = active;
+    const lib = active.lib;
+    const floor = active.floor;
+    const desk = active.desk;
     heroCard.style.display = 'flex';
-    document.getElementById('myDeskHeroTitle').innerText = `${lib.name} • ${floor.name} — ${desk.name}`;
+    document.getElementById('myDeskHeroTitle').innerText = lib.name + ' • ' + floor.name + ' — ' + desk.name;
 
     if (desk.status === 'reserved') {
       reserveBanner.style.display = 'flex';
@@ -1373,9 +1485,9 @@
   function renderUI() {
     const libSelect = document.getElementById('libSelect');
     if (libSelect) {
-      libSelect.innerHTML = libraries.map(l =>
-        `<option value="${l.id}" ${l.id === selectedLibId ? 'selected' : ''}>${escapeHtml(l.name)}</option>`
-      ).join('');
+      libSelect.innerHTML = libraries.map(function(l) {
+        return '<option value="' + l.id + '"' + (l.id === selectedLibId ? ' selected' : '') + '>' + escapeHtml(l.name) + '</option>';
+      }).join('');
     }
 
     const lib = getSelectedLibrary();
@@ -1390,11 +1502,11 @@
     }
 
     document.getElementById('closingTimeBadge').innerText =
-      lib.closingTime ? `🌙 Kapanış: ${lib.closingTime}` : '🌙 Kapanış: Belirtilmedi';
+      lib.closingTime ? '🌙 Kapanış: ' + lib.closingTime : '🌙 Kapanış: Belirtilmedi';
 
     const userBadge = document.getElementById('userIdentityBadge');
     if (USER_ID && USER_PIN_HASH) {
-      userBadge.innerText = `👤 ${USER_ID.slice(0, 3)}***${USER_ID.slice(-4)} (Değiştir)`;
+      userBadge.innerText = '👤 ' + USER_ID.slice(0, 3) + '***' + USER_ID.slice(-4) + ' (Değiştir)';
     } else {
       userBadge.innerText = '👤 Numara & PIN Gir';
     }
@@ -1402,8 +1514,8 @@
     document.getElementById('geoStatus').innerText = getVerificationStatusText(lib);
 
     let total = 0, free = 0, reserved = 0, busy = 0, onBreak = 0;
-    (lib.floors || []).forEach(f => {
-      (f.desks || []).forEach(d => {
+    (lib.floors || []).forEach(function(f) {
+      (f.desks || []).forEach(function(d) {
         total++;
         if (d.status === 'free') free++;
         else if (d.status === 'reserved') reserved++;
@@ -1412,17 +1524,16 @@
       });
     });
 
-    document.getElementById('statsBar').innerHTML = `
-      <div class="stat-card"><small>Toplam Masa</small><div class="num">${total}</div></div>
-      <div class="stat-card"><small>Boş Masa</small><div class="num" style="color:var(--green);">${free}</div></div>
-      <div class="stat-card"><small>Ön Rezerve (45 Dk)</small><div class="num" style="color:var(--primary);">${reserved}</div></div>
-      <div class="stat-card"><small>Dolu Masa</small><div class="num" style="color:var(--red);">${busy}</div></div>
-      <div class="stat-card"><small>Molada</small><div class="num" style="color:var(--amber);">${onBreak}</div></div>
-    `;
+    document.getElementById('statsBar').innerHTML =
+      '<div class="stat-card"><small>Toplam Masa</small><div class="num">' + total + '</div></div>' +
+      '<div class="stat-card"><small>Boş Masa</small><div class="num" style="color:var(--green);">' + free + '</div></div>' +
+      '<div class="stat-card"><small>Ön Rezerve (45 Dk)</small><div class="num" style="color:var(--primary);">' + reserved + '</div></div>' +
+      '<div class="stat-card"><small>Dolu Masa</small><div class="num" style="color:var(--red);">' + busy + '</div></div>' +
+      '<div class="stat-card"><small>Molada</small><div class="num" style="color:var(--amber);">' + onBreak + '</div></div>';
 
     const occRatio = total > 0 ? Math.round(((total - free) / total) * 100) : 0;
-    document.getElementById('occupancyPercent').innerText = `%${occRatio}`;
-    document.getElementById('progressFill').style.width = `${occRatio}%`;
+    document.getElementById('occupancyPercent').innerText = '%' + occRatio;
+    document.getElementById('progressFill').style.width = occRatio + '%';
 
     const waitBanner = document.getElementById('waitlistBanner');
     if (total > 0 && free === 0) {
@@ -1435,29 +1546,31 @@
 
     const floorTabs = document.getElementById('floorTabs');
     const floors = lib.floors || [];
-    if (selectedFloorFilter !== 'all' && !floors.some(f => f.id === selectedFloorFilter)) {
+    if (selectedFloorFilter !== 'all' && !floors.some(function(f) { return f.id === selectedFloorFilter; })) {
       selectedFloorFilter = 'all';
     }
-    floorTabs.innerHTML = `<button class="floor-tab ${selectedFloorFilter === 'all' ? 'active' : ''}" onclick="setFloorFilter('all')">Tüm Katlar (${floors.length})</button>` +
-      floors.map(f => `<button class="floor-tab ${selectedFloorFilter === f.id ? 'active' : ''}" onclick="setFloorFilter('${f.id}')">${escapeHtml(f.name)}</button>`).join('');
+    floorTabs.innerHTML = '<button class="floor-tab ' + (selectedFloorFilter === 'all' ? 'active' : '') + '" onclick="setFloorFilter(\'all\')">Tüm Katlar (' + floors.length + ')</button>' +
+      floors.map(function(f) {
+        return '<button class="floor-tab ' + (selectedFloorFilter === f.id ? 'active' : '') + '" onclick="setFloorFilter(\'' + f.id + '\')">' + escapeHtml(f.name) + '</button>';
+      }).join('');
 
     const filterBtn = document.getElementById('btnFilterFree');
-    filterBtn.className = `filter-toggle ${filterFreeOnly ? 'active' : ''}`;
+    filterBtn.className = 'filter-toggle ' + (filterFreeOnly ? 'active' : '');
 
     const container = document.getElementById('desksContainer');
-    const visibleFloors = selectedFloorFilter === 'all' ? floors : floors.filter(f => f.id === selectedFloorFilter);
+    const visibleFloors = selectedFloorFilter === 'all' ? floors : floors.filter(function(f) { return f.id === selectedFloorFilter; });
 
-    container.innerHTML = visibleFloors.map(floor => {
-      const fFree = floor.desks.filter(d => d.status === 'free').length;
+    container.innerHTML = visibleFloors.map(function(floor) {
+      const fFree = floor.desks.filter(function(d) { return d.status === 'free'; }).length;
       const visibleDesks = filterFreeOnly
-        ? floor.desks.filter(d => d.status === 'free' || (USER_ID && d.ownerId === USER_ID))
+        ? floor.desks.filter(function(d) { return d.status === 'free' || (USER_ID && d.ownerId === USER_ID); })
         : floor.desks;
 
       if (filterFreeOnly && visibleDesks.length === 0) return '';
 
-      const desksHtml = visibleDesks.map(d => {
+      const desksHtml = visibleDesks.map(function(d) {
         const isMine = USER_ID && USER_PIN_HASH && d.ownerId === USER_ID && d.status !== 'free';
-        const issueBadge = d.issueNote ? `<span class="desk-issue-badge" title="${escapeHtml(d.issueNote)}">🛠️</span>` : '';
+        const issueBadge = d.issueNote ? '<span class="desk-issue-badge" title="' + escapeHtml(d.issueNote) + '">🛠️</span>' : '';
         let icon = '🟢', statusText = 'Boş', subText = 'Tıkla & Ayır';
 
         if (d.status === 'reserved') {
@@ -1470,31 +1583,27 @@
           subText = isMine ? 'Mola / Çıkış İçin Tıkla' : (d.guestName ? 'Danışma Kaydı' : 'Kullanımda');
         } else if (d.status === 'break') {
           icon = d.breakType === 'coffee' ? '☕' : '🍽️';
-          statusText = isMine ? 'Moladasınız' : (d.guestName ? `${escapeHtml(d.guestName)} (Molada)` : 'Molada');
+          statusText = isMine ? 'Moladasınız' : (d.guestName ? escapeHtml(d.guestName) + ' (Molada)' : 'Molada');
           subText = d.breakType === 'coffee' ? 'Kahve Molası' : 'Yemek Molası';
         }
 
-        return `
-          <div class="desk ${d.status} ${isMine ? 'mine' : ''}" onclick="handleDeskClick('${lib.id}', '${floor.id}', '${d.id}')">
-            ${issueBadge}
-            <div class="desk-icon">${icon}</div>
-            <div class="desk-name">${escapeHtml(d.name)}</div>
-            <div class="desk-sub">${subText}</div>
-            <div class="desk-status">${statusText}</div>
-          </div>
-        `;
+        return '<div class="desk ' + d.status + (isMine ? ' mine' : '') + '" onclick="handleDeskClick(\'' + lib.id + '\', \'' + floor.id + '\', \'' + d.id + '\')">' +
+          issueBadge +
+          '<div class="desk-icon">' + icon + '</div>' +
+          '<div class="desk-name">' + escapeHtml(d.name) + '</div>' +
+          '<div class="desk-sub">' + subText + '</div>' +
+          '<div class="desk-status">' + statusText + '</div>' +
+          '</div>';
       }).join('');
 
-      return `
-        <div class="floor-section">
-          <div class="floor-header">
-            <h3>${escapeHtml(floor.name)}</h3>
-            <span class="floor-badge">Boş: ${fFree} / ${floor.desks.length}</span>
-          </div>
-          <div class="grid">${desksHtml}</div>
-        </div>
-      `;
-    }).join('') || `<div class="floor-section" style="text-align:center; color:#64748b;">Gösterilecek masa bulunamadı.</div>`;
+      return '<div class="floor-section">' +
+        '<div class="floor-header">' +
+        '<h3>' + escapeHtml(floor.name) + '</h3>' +
+        '<span class="floor-badge">Boş: ' + fFree + ' / ' + floor.desks.length + '</span>' +
+        '</div>' +
+        '<div class="grid">' + desksHtml + '</div>' +
+        '</div>';
+    }).join('') || '<div class="floor-section" style="text-align:center; color:#64748b;">Gösterilecek masa bulunamadı.</div>';
 
     if (document.getElementById('adminView').style.display !== 'none') {
       renderAdminPanel();
@@ -1553,7 +1662,7 @@
     document.getElementById('adminUserInput').value = '';
     document.getElementById('adminPassInput').value = '';
     document.getElementById('adminAuthModal').style.display = 'flex';
-    setTimeout(() => document.getElementById('adminUserInput').focus(), 100);
+    setTimeout(function() { document.getElementById('adminUserInput').focus(); }, 100);
   }
 
   function closeAdminAuthModal() {
@@ -1591,11 +1700,11 @@
         return;
       }
 
-      const matchedLib = libraries.find(l =>
-        l.branchAdminUser &&
-        l.branchAdminUser.toLowerCase() === userInput &&
-        l.branchAdminPassHash === passHash
-      );
+      const matchedLib = libraries.find(function(l) {
+        return l.branchAdminUser &&
+          l.branchAdminUser.toLowerCase() === userInput &&
+          l.branchAdminPassHash === passHash;
+      });
 
       if (matchedLib) {
         adminAuthRole = 'branch';
@@ -1615,8 +1724,8 @@
   }
 
   function switchAdminTab(tabId, btnEl) {
-    document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.admin-tab-content').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.admin-tab-btn').forEach(function(b) { b.classList.remove('active'); });
+    document.querySelectorAll('.admin-tab-content').forEach(function(c) { c.classList.remove('active'); });
     if (btnEl) btnEl.classList.add('active');
     const target = document.getElementById('tab-' + tabId);
     if (target) target.classList.add('active');
@@ -1627,7 +1736,7 @@
     if (!lib) return;
 
     document.getElementById('adminRoleLabel').innerText =
-      adminAuthRole === 'super' ? '👑 Süper Yönetici (Halildemir72)' : `🏢 Şube Yöneticisi (${adminUsernameLabel})`;
+      adminAuthRole === 'super' ? '👑 Süper Yönetici (Halildemir72)' : '🏢 Şube Yöneticisi (' + adminUsernameLabel + ')';
     document.getElementById('adminCurrentLibName').innerText = lib.name;
 
     const isSuper = adminAuthRole === 'super';
@@ -1638,26 +1747,28 @@
     if (isSuper) {
       document.getElementById('branchAdminTargetName').innerText = lib.name;
       document.getElementById('currentBranchAdminInfo').innerText = lib.branchAdminUser
-        ? `✅ Aktif Şube Yöneticisi Kullanıcı Adı: ${lib.branchAdminUser}`
+        ? '✅ Aktif Şube Yöneticisi Kullanıcı Adı: ' + lib.branchAdminUser
         : 'ℹ️ Bu şube için henüz özel şube yöneticisi tanımlanmamış.';
     }
 
     const floors = lib.floors || [];
     const guestFloorSel = document.getElementById('guestFloorSelect');
     const adminFloorSel = document.getElementById('adminFloorSelect');
-    const floorOpts = floors.map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join('');
+    const floorOpts = floors.map(function(f) {
+      return '<option value="' + f.id + '">' + escapeHtml(f.name) + '</option>';
+    }).join('');
     guestFloorSel.innerHTML = floorOpts;
     adminFloorSel.innerHTML = floorOpts;
     populateGuestDeskSelect();
 
     const occSel = document.getElementById('occupiedDeskSelect');
     const occItems = [];
-    floors.forEach(f => {
-      f.desks.forEach(d => {
+    floors.forEach(function(f) {
+      f.desks.forEach(function(d) {
         if (d.status !== 'free') {
-          const who = d.guestName ? `🪪 ${d.guestName}` : `📱 ${d.ownerId}`;
+          const who = d.guestName ? '🪪 ' + d.guestName : '📱 ' + d.ownerId;
           const st = d.status === 'break' ? ' (Molada)' : (d.status === 'reserved' ? ' (Ön Rezerve)' : '');
-          occItems.push(`<option value="${f.id}|${d.id}">${escapeHtml(f.name)} - ${escapeHtml(d.name)} [${who}]${st}</option>`);
+          occItems.push('<option value="' + f.id + '|' + d.id + '">' + escapeHtml(f.name) + ' - ' + escapeHtml(d.name) + ' [' + who + ']' + st + '</option>');
         }
       });
     });
@@ -1665,42 +1776,42 @@
     updateAdminOccupiedDeskButtons();
 
     const issues = [];
-    floors.forEach(f => {
-      f.desks.forEach(d => {
+    floors.forEach(function(f) {
+      f.desks.forEach(function(d) {
         if (d.issueNote) {
-          issues.push(`
-            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:white; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:6px;">
-              <span><strong>${escapeHtml(f.name)} - ${escapeHtml(d.name)}:</strong> ${escapeHtml(d.issueNote)}</span>
-              <button class="btn-success" style="padding:5px 10px; font-size:0.78rem;" onclick="resolveDeskIssue('${f.id}', '${d.id}')">✅ Çözüldü</button>
-            </div>
-          `);
+          issues.push(
+            '<div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:white; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:6px;">' +
+            '<span><strong>' + escapeHtml(f.name) + ' - ' + escapeHtml(d.name) + ':</strong> ' + escapeHtml(d.issueNote) + '</span>' +
+            '<button class="btn-success" style="padding:5px 10px; font-size:0.78rem;" onclick="resolveDeskIssue(\'' + f.id + '\', \'' + d.id + '\')">✅ Çözüldü</button>' +
+            '</div>'
+          );
         }
       });
     });
     document.getElementById('reportedIssuesList').innerHTML = issues.length ? issues.join('') : 'Şu an bildirilen aktif bir masa sorunu yok.';
 
     document.getElementById('libWifiInfoText').innerText = lib.wifiIp
-      ? `✅ Kayıtlı Kütüphane IP Adresi: ${lib.wifiIp} (Sizin mevcut IP: ${userPublicIp || 'Bilinmiyor'})`
-      : `ℹ️ Henüz Wi-Fi IP kilidi tanımlanmamış. (Mevcut IP: ${userPublicIp || 'Bilinmiyor'})`;
+      ? '✅ Kayıtlı Kütüphane IP Adresi: ' + lib.wifiIp + ' (Sizin mevcut IP: ' + (userPublicIp || 'Bilinmiyor') + ')'
+      : 'ℹ️ Henüz Wi-Fi IP kilidi tanımlanmamış. (Mevcut IP: ' + (userPublicIp || 'Bilinmiyor') + ')';
 
     document.getElementById('libGeoInfoText').innerText = (typeof lib.lat === 'number')
-      ? `✅ Kayıtlı Merkez Koordinat: ${lib.lat.toFixed(5)}, ${lib.lng.toFixed(5)} (250m yarıçap aktif)`
+      ? '✅ Kayıtlı Merkez Koordinat: ' + lib.lat.toFixed(5) + ', ' + lib.lng.toFixed(5) + ' (250m yarıçap aktif)'
       : 'ℹ️ Henüz GPS konum kilidi tanımlanmamış.';
 
     document.getElementById('libClosingInfoText').innerText = lib.closingTime
-      ? `✅ Her gece saat ${lib.closingTime} olduğunda tüm masalar otomatik sıfırlanır.`
+      ? '✅ Her gece saat ' + lib.closingTime + ' olduğunda tüm masalar otomatik sıfırlanır.'
       : 'ℹ️ Otomatik kapanış saati ayarlanmamış.';
   }
 
   function populateGuestDeskSelect() {
     const lib = getSelectedLibrary();
     const fId = document.getElementById('guestFloorSelect').value;
-    const floor = (lib.floors || []).find(f => f.id === fId);
+    const floor = (lib.floors || []).find(function(f) { return f.id === fId; });
     const deskSel = document.getElementById('guestDeskSelect');
     if (!floor) { deskSel.innerHTML = ''; return; }
-    const freeDesks = floor.desks.filter(d => d.status === 'free');
+    const freeDesks = floor.desks.filter(function(d) { return d.status === 'free'; });
     deskSel.innerHTML = freeDesks.length
-      ? freeDesks.map(d => `<option value="${d.id}">${escapeHtml(d.name)} (Boş)</option>`).join('')
+      ? freeDesks.map(function(d) { return '<option value="' + d.id + '">' + escapeHtml(d.name) + ' (Boş)</option>'; }).join('')
       : '<option value="">Boş masa yok</option>';
   }
 
@@ -1712,7 +1823,7 @@
     if (!fId || !dId) return alert("Lütfen boş bir masa seçin.");
     if (!label) return alert("Lütfen öğrenci adını veya danışma kart numarasını girin.");
 
-    await updateMyDeskState(lib.id, fId, dId, d => {
+    await updateMyDeskState(lib.id, fId, dId, function(d) {
       if (d.status !== 'free') throw new Error("Bu masa artık boş değil.");
       d.status = 'busy';
       d.ownerId = 'guest_' + Date.now();
@@ -1742,20 +1853,22 @@
       return;
     }
 
-    const [fId, dId] = val.split('|');
+    const parts = val.split('|');
+    const fId = parts[0];
+    const dId = parts[1];
     const lib = getSelectedLibrary();
-    const floor = lib.floors.find(f => f.id === fId);
-    const desk = floor ? floor.desks.find(d => d.id === dId) : null;
+    const floor = lib.floors.find(function(f) { return f.id === fId; });
+    const desk = floor ? floor.desks.find(function(d) { return d.id === dId; }) : null;
     if (!desk) return;
 
     btnFree.disabled = false;
     if (desk.status === 'break') {
-      info.innerText = `Durum: ${desk.breakType === 'coffee' ? '☕ Kahve Molasında' : '🍽️ Yemek Molasında'}`;
+      info.innerText = 'Durum: ' + (desk.breakType === 'coffee' ? '☕ Kahve Molasında' : '🍽️ Yemek Molasında');
       btnCoffee.style.display = 'none';
       btnMeal.style.display = 'none';
       btnEndBreak.style.display = 'inline-block';
     } else {
-      info.innerText = `Durum: ${desk.status === 'reserved' ? '⏳ Ön Rezerve' : '🔴 Aktif Oturum'}`;
+      info.innerText = 'Durum: ' + (desk.status === 'reserved' ? '⏳ Ön Rezerve' : '🔴 Aktif Oturum');
       btnCoffee.style.display = 'inline-block';
       btnMeal.style.display = 'inline-block';
       btnCoffee.disabled = desk.usedCoffeeBreak;
@@ -1767,10 +1880,10 @@
   async function adminStartBreakForSelected(type) {
     const val = document.getElementById('occupiedDeskSelect').value;
     if (!val) return;
-    const [fId, dId] = val.split('|');
+    const parts = val.split('|');
     const lib = getSelectedLibrary();
     const dur = type === 'coffee' ? (30 * 60 * 1000) : (60 * 60 * 1000);
-    await updateMyDeskState(lib.id, fId, dId, d => {
+    await updateMyDeskState(lib.id, parts[0], parts[1], function(d) {
       d.status = 'break';
       d.breakType = type;
       d.breakUntil = Date.now() + dur;
@@ -1782,9 +1895,9 @@
   async function adminEndBreakForSelected() {
     const val = document.getElementById('occupiedDeskSelect').value;
     if (!val) return;
-    const [fId, dId] = val.split('|');
+    const parts = val.split('|');
     const lib = getSelectedLibrary();
-    await updateMyDeskState(lib.id, fId, dId, d => {
+    await updateMyDeskState(lib.id, parts[0], parts[1], function(d) {
       d.status = 'busy';
       d.breakType = '';
       d.breakUntil = 0;
@@ -1794,16 +1907,16 @@
   async function freeSelectedOccupiedDesk() {
     const val = document.getElementById('occupiedDeskSelect').value;
     if (!val) return;
-    const [fId, dId] = val.split('|');
+    const parts = val.split('|');
     const lib = getSelectedLibrary();
-    await updateMyDeskState(lib.id, fId, dId, d => {
+    await updateMyDeskState(lib.id, parts[0], parts[1], function(d) {
       resetDeskFields(d);
     }, true);
   }
 
   async function resolveDeskIssue(fId, dId) {
     const lib = getSelectedLibrary();
-    await updateMyDeskState(lib.id, fId, dId, d => {
+    await updateMyDeskState(lib.id, fId, dId, function(d) {
       d.issueNote = '';
     }, true);
   }
@@ -1813,7 +1926,7 @@
     if (!userPublicIp) return alert("İnternet IP adresiniz alınamadı.");
     const lib = getSelectedLibrary();
     await fsDb.collection('libraries').doc(lib.id).update({ wifiIp: userPublicIp });
-    alert(`✅ Kütüphane Wi-Fi IP adresi kaydedildi: ${userPublicIp}`);
+    alert('✅ Kütüphane Wi-Fi IP adresi kaydedildi: ' + userPublicIp);
   }
 
   async function clearLibraryWifiIp() {
@@ -1824,7 +1937,7 @@
   async function saveLibraryCoordinates() {
     if (!navigator.geolocation) return alert("Tarayıcınız GPS desteklemiyor.");
     navigator.geolocation.getCurrentPosition(
-      async pos => {
+      async function(pos) {
         const lib = getSelectedLibrary();
         await fsDb.collection('libraries').doc(lib.id).update({
           lat: pos.coords.latitude,
@@ -1832,7 +1945,7 @@
         });
         alert("✅ Bulunduğunuz nokta kütüphane merkezi (250m yarıçap) olarak kaydedildi!");
       },
-      () => alert("⚠️ Konum izni verilmedi. Lütfen tarayıcı ayarlarından konuma izin verin."),
+      function() { alert("⚠️ Konum izni verilmedi. Lütfen tarayıcı ayarlarından konuma izin verin."); },
       { enableHighAccuracy: true }
     );
   }
@@ -1870,7 +1983,7 @@
     if (!confirm("Bu şubedeki TÜM masaları boşaltmak istediğinize emin misiniz?")) return;
     const lib = getSelectedLibrary();
     const cloned = JSON.parse(JSON.stringify(lib.floors));
-    cloned.forEach(f => f.desks.forEach(d => resetDeskFields(d)));
+    cloned.forEach(function(f) { f.desks.forEach(function(d) { resetDeskFields(d); }); });
     await fsDb.collection('libraries').doc(lib.id).update({ floors: cloned });
     alert("🌙 Gün sonu kapanışı tamamlandı, tüm masalar boşaltıldı.");
   }
@@ -1882,10 +1995,9 @@
     const lib = getSelectedLibrary();
     const cloned = JSON.parse(JSON.stringify(lib.floors || []));
     const fId = 'f_' + Date.now();
-    cloned.push({
-      id: fId,
-      name,
-      desks: Array.from({ length: count }, (_, i) => ({
+    const newDesks = [];
+    for (let i = 0; i < count; i++) {
+      newDesks.push({
         id: fId + '_d' + (i + 1),
         name: 'Masa ' + (i + 1),
         status: 'free',
@@ -1899,8 +2011,9 @@
         usedCoffeeBreak: false,
         usedMealBreak: false,
         issueNote: ''
-      }))
-    });
+      });
+    }
+    cloned.push({ id: fId, name: name, desks: newDesks });
     await fsDb.collection('libraries').doc(lib.id).update({ floors: cloned });
     document.getElementById('newFloorName').value = '';
   }
@@ -1910,8 +2023,8 @@
     if (!fId) return;
     const lib = getSelectedLibrary();
     const cloned = JSON.parse(JSON.stringify(lib.floors));
-    const floor = cloned.find(f => f.id === fId);
-    if (floor) floor.desks.forEach(d => resetDeskFields(d));
+    const floor = cloned.find(function(f) { return f.id === fId; });
+    if (floor) floor.desks.forEach(function(d) { resetDeskFields(d); });
     await fsDb.collection('libraries').doc(lib.id).update({ floors: cloned });
   }
 
@@ -1921,7 +2034,7 @@
     const lib = getSelectedLibrary();
     if ((lib.floors || []).length <= 1) return alert("Şubede en az 1 kat kalmalıdır.");
     if (!confirm("Bu katı ve içindeki tüm masaları silmek istediğinize emin misiniz?")) return;
-    const filtered = lib.floors.filter(f => f.id !== fId);
+    const filtered = lib.floors.filter(function(f) { return f.id !== fId; });
     await fsDb.collection('libraries').doc(lib.id).update({ floors: filtered });
   }
 
@@ -1940,7 +2053,7 @@
     });
     document.getElementById('branchAdminUser').value = '';
     document.getElementById('branchAdminPass').value = '';
-    alert(`✅ "${lib.name}" için şube yöneticisi (${user}) tanımlandı!`);
+    alert('✅ "' + lib.name + '" için şube yöneticisi (' + user + ') tanımlandı!');
   }
 
   async function clearBranchAdminAccount() {
@@ -1959,12 +2072,12 @@
     const dCount = parseInt(document.getElementById('newLibDeskPerFloor').value, 10) || 12;
     if (!name) return alert("Lütfen yeni şube adını yazın.");
 
-    const floors = Array.from({ length: fCount }, (_, fi) => {
+    const floors = [];
+    for (let fi = 0; fi < fCount; fi++) {
       const fId = 'f_' + Date.now() + '_' + fi;
-      return {
-        id: fId,
-        name: `${fi + 1}. Kat`,
-        desks: Array.from({ length: dCount }, (_, di) => ({
+      const desks = [];
+      for (let di = 0; di < dCount; di++) {
+        desks.push({
           id: fId + '_d' + (di + 1),
           name: 'Masa ' + (di + 1),
           status: 'free',
@@ -1978,13 +2091,14 @@
           usedCoffeeBreak: false,
           usedMealBreak: false,
           issueNote: ''
-        }))
-      };
-    });
+        });
+      }
+      floors.push({ id: fId, name: (fi + 1) + '. Kat', desks: desks });
+    }
 
     const ref = await fsDb.collection('libraries').add({
-      name,
-      floors,
+      name: name,
+      floors: floors,
       wifiIp: '',
       lat: null,
       lng: null,
@@ -1997,14 +2111,14 @@
     selectedLibId = ref.id;
     localStorage.setItem('kutuphane_selected_lib', selectedLibId);
     document.getElementById('newLibName').value = '';
-    alert(`✅ "${name}" şubesi oluşturuldu!`);
+    alert('✅ "' + name + '" şubesi oluşturuldu!');
   }
 
   async function deleteSelectedLibrary() {
     if (adminAuthRole !== 'super') return;
     if (libraries.length <= 1) return alert("Sistemde en az 1 aktif şube kalmalıdır.");
     const lib = getSelectedLibrary();
-    if (!confirm(`"${lib.name}" şubesini tamamen silmek istediğinize emin misiniz?`)) return;
+    if (!confirm('"' + lib.name + '" şubesini tamamen silmek istediğinize emin misiniz?')) return;
     await fsDb.collection('libraries').doc(lib.id).delete();
   }
 
@@ -2015,7 +2129,7 @@
     }
     await fsDb.collection('user_pins').doc(rawPhone).delete();
     document.getElementById('resetPinPhoneInput').value = '';
-    alert(`✅ ${rawPhone} numaralı öğrencinin PIN kaydı sıfırlandı. Yeni girişte yeni PIN belirleyebilir.`);
+    alert('✅ ' + rawPhone + ' numaralı öğrencinin PIN kaydı sıfırlandı. Yeni girişte yeni PIN belirleyebilir.');
   }
 
   function toggleGeoSim() {
@@ -2027,7 +2141,7 @@
   async function fastForwardMyBreak() {
     const active = findMyActiveDesk();
     if (!active) return alert("Aktif bir masanız bulunmuyor.");
-    await updateMyDeskState(active.lib.id, active.floor.id, active.desk.id, d => {
+    await updateMyDeskState(active.lib.id, active.floor.id, active.desk.id, function(d) {
       if (d.status === 'break') d.breakUntil = Date.now() + 5000;
       if (d.status === 'reserved') d.reservedUntil = Date.now() + 5000;
     });
@@ -2036,7 +2150,7 @@
 
   function openQrModal() {
     const url = encodeURIComponent(window.location.href);
-    document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${url}`;
+    document.getElementById('qrImage').src = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=' + url;
     document.getElementById('qrModal').style.display = 'flex';
   }
 
