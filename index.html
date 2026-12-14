@@ -764,7 +764,7 @@
   let filterFreeOnly = false;
 
   // Yönetim Yetki Durumu
-  let adminAuthRole = null; // 'super' | 'branch' | null
+  let adminAuthRole = null;
   let adminAllowedBranchId = null;
   let adminUsernameLabel = '';
 
@@ -1128,7 +1128,6 @@
     const desk = floor ? floor.desks.find(d => d.id === deskId) : null;
     if (!desk) return;
 
-    // Kendi masasına tıkladıysa işlem penceresini aç
     if (desk.status !== 'free' && desk.ownerId === USER_ID) {
       openMyDeskModal(lib, floor, desk);
       return;
@@ -1221,121 +1220,7 @@
       const coffeeDisabled = desk.usedCoffeeBreak ? 'disabled' : '';
       const mealDisabled = desk.usedMealBreak ? 'disabled' : '';
       btnBox.innerHTML = `
-        <button class="btn-coffee" ${coffeeDisabled} onclick="closeMyDeskModal(); startMyBreak('coffee');">☕ Kahve Molası (30 Dk) ${desk.usedCoffeeBreak ? '(Kullanıldı)' : ''}</button>
-        <button class="btn-warning" ${mealDisabled} onclick="closeMyDeskModal(); startMyBreak('meal');">🍽️ Yemek Molası (1 Saat) ${desk.usedMealBreak ? '(Kullanıldı)' : ''}</button>
-        <button class="btn-secondary" onclick="closeMyDeskModal(); reportDeskIssue('${lib.id}', '${floor.id}', '${desk.id}');">🛠️ Masa Sorunu Bildir (Priz / Sandalye)</button>
-        <button class="btn-danger" onclick="closeMyDeskModal(); leaveMyDeskNow();">🚪 Masayı Boşalt ve Çıkış Yap</button>
-        <button class="btn-secondary" onclick="closeMyDeskModal()">Kapat</button>
-      `;
-    }
-    document.getElementById('myDeskModal').style.display = 'flex';
-  }
-
-  function closeMyDeskModal() {
-    document.getElementById('myDeskModal').style.display = 'none';
-  }
-
-  async function confirmArrivalManually() {
-    const active = findMyActiveDesk();
-    if (!active) return;
-    if (!isInsideLib(active.lib)) {
-      return alert("⚠️ Henüz kütüphane Wi-Fi ağına veya 250 metre GPS alanına girmediniz. Lütfen kütüphaneye girdikten sonra onaylayın.");
-    }
-    await updateMyDeskState(active.lib.id, active.floor.id, active.desk.id, d => {
-      d.status = 'busy';
-      d.reservedUntil = 0;
-      d.occupiedAt = Date.now();
-    });
-    alert("✅ Hoş geldiniz! Masa oturumunuz resmen başlatıldı.");
-  }
-
-  async function startMyBreak(type) {
-    const active = findMyActiveDesk();
-    if (!active) return;
-    const duration = type === 'coffee' ? (30 * 60 * 1000) : (60 * 60 * 1000);
-    await updateMyDeskState(active.lib.id, active.floor.id, active.desk.id, d => {
-      if (type === 'coffee' && d.usedCoffeeBreak) throw new Error("Kahve molası hakkınızı zaten kullandınız.");
-      if (type === 'meal' && d.usedMealBreak) throw new Error("Yemek molası hakkınızı zaten kullandınız.");
-      d.status = 'break';
-      d.breakType = type;
-      d.breakUntil = Date.now() + duration;
-      if (type === 'coffee') d.usedCoffeeBreak = true;
-      if (type === 'meal') d.usedMealBreak = true;
-    });
-    fiveMinWarnPlayed = false;
-    overdueAlertPlayed = false;
-    geoLeaveSeconds = 0;
-  }
-
-  async function endMyBreak() {
-    const active = findMyActiveDesk();
-    if (!active) return;
-    if (!isInsideLib(active.lib)) {
-      return alert("⚠️ Molayı bitirmek için kütüphane Wi-Fi veya 250m alanına dönmüş olmalısınız.");
-    }
-    await updateMyDeskState(active.lib.id, active.floor.id, active.desk.id, d => {
-      d.status = 'busy';
-      d.breakType = '';
-      d.breakUntil = 0;
-    });
-    geoLeaveSeconds = 0;
-    fiveMinWarnPlayed = false;
-    overdueAlertPlayed = false;
-  }
-
-  async function leaveMyDeskNow() {
-    const active = findMyActiveDesk();
-    if (!active) return;
-    await updateMyDeskState(active.lib.id, active.floor.id, active.desk.id, d => {
-      resetDeskFields(d);
-    });
-    geoLeaveSeconds = 0;
-  }
-
-  async function reportDeskIssue(libId, floorId, deskId) {
-    const note = prompt("Masadaki sorunu kısaca yazın (Örn: Priz çalışmıyor, sandalye kırık):");
-    if (!note || !note.trim()) return;
-    await updateMyDeskState(libId, floorId, deskId, d => {
-      d.issueNote = note.trim().substring(0, 120);
-    }, true);
-    alert("🛠️ Sorun bildiriminiz danışma ekranına iletildi. Teşekkürler!");
-  }
-
-  function resetDeskFields(d) {
-    d.status = 'free';
-    d.ownerId = '';
-    d.deviceId = '';
-    d.guestName = '';
-    d.breakType = '';
-    d.breakUntil = 0;
-    d.reservedUntil = 0;
-    d.occupiedAt = 0;
-    d.usedCoffeeBreak = false;
-    d.usedMealBreak = false;
-  }
-
-  async function updateMyDeskState(libId, floorId, deskId, mutatorFn, skipOwnerCheck = false) {
-    if (isActionPending) return;
-    isActionPending = true;
-    try {
-      const libRef = fsDb.collection('libraries').doc(libId);
-      await fsDb.runTransaction(async tx => {
-        const doc = await tx.get(libRef);
-        if (!doc.exists) return;
-        const data = doc.data();
-        const floor = data.floors.find(f => f.id === floorId);
-        const desk = floor ? floor.desks.find(d => d.id === deskId) : null;
-        if (!desk) return;
-        if (!skipOwnerCheck && desk.ownerId !== USER_ID) return;
-        mutatorFn(desk);
-        tx.update(libRef, { floors: data.floors });
-      });
-    } catch (err) {
-      alert(err.message);
-    } finally {
-      isActionPending = false;
-    }
-  }// --- ZAMANLAYICILAR & OTOMATİK TEMİZLİK ---
+        <button class="btn-coffee" ${coffeeDisabled} onclick="closeMyDeskModal(); startMy// --- ZAMANLAYICILAR & OTOMATİK TEMİZLİK ---
   function formatDuration(ms) {
     const totalSec = Math.max(0, Math.floor(ms / 1000));
     const h = Math.floor(totalSec / 3600);
@@ -1354,22 +1239,18 @@
     for (const lib of libraries) {
       let changed = false;
       const clonedFloors = JSON.parse(JSON.stringify(lib.floors || []));
-
-      // Otomatik Gece Kapanışı Kontrolü
       const isPastClosing = Boolean(lib.closingTime && curHHMM === lib.closingTime);
 
       for (const floor of clonedFloors) {
         for (const d of floor.desks) {
           if (d.status === 'free') continue;
 
-          // 1. Gece kapanış saati geldiyse tüm masaları boşalt
           if (isPastClosing) {
             resetDeskFields(d);
             changed = true;
             continue;
           }
 
-          // 2. Ön rezervasyon süresi (45 dk) dolduysa cezalı iptal
           if (d.status === 'reserved' && d.reservedUntil && now > d.reservedUntil) {
             const oldOwner = d.ownerId;
             const oldDev = d.deviceId;
@@ -1381,14 +1262,12 @@
             continue;
           }
 
-          // 3. Mola + 2 dakika ek tolerans süresi dolduysa boşalt
           if (d.status === 'break' && d.breakUntil && now > (d.breakUntil + 120000)) {
             resetDeskFields(d);
             changed = true;
             continue;
           }
 
-          // 4. Danışma misafir masası 4 saati doldurduysa otomatik boşalt
           if (d.guestName && d.occupiedAt && now > (d.occupiedAt + GUEST_MAX_DURATION_MS)) {
             resetDeskFields(d);
             changed = true;
@@ -1407,14 +1286,12 @@
   function updateTimers() {
     const now = Date.now();
 
-    // 5 dakika hareketsizlikte canlı dinleyiciyi uyku moduna al
     if (!isLiveStreamSleeping && (now - lastUserActivityAt > IDLE_SLEEP_TIMEOUT_MS)) {
       if (unsubscribeLibs) unsubscribeLibs();
       isLiveStreamSleeping = true;
       updateLiveSyncBadge();
     }
 
-    // Ceza bandı
     const penaltyBanner = document.getElementById('penaltyBanner');
     if (activePenaltyUntil > now) {
       penaltyBanner.style.display = 'flex';
@@ -1504,7 +1381,6 @@
     const lib = getSelectedLibrary();
     if (!lib) return;
 
-    // Duyuru bandı
     const annBanner = document.getElementById('announcementBanner');
     if (lib.announcement && lib.announcement.trim()) {
       annBanner.style.display = 'flex';
@@ -1513,7 +1389,6 @@
       annBanner.style.display = 'none';
     }
 
-    // Kapanış & kimlik & konum rozetleri
     document.getElementById('closingTimeBadge').innerText =
       lib.closingTime ? `🌙 Kapanış: ${lib.closingTime}` : '🌙 Kapanış: Belirtilmedi';
 
@@ -1526,7 +1401,6 @@
 
     document.getElementById('geoStatus').innerText = getVerificationStatusText(lib);
 
-    // İstatistikler
     let total = 0, free = 0, reserved = 0, busy = 0, onBreak = 0;
     (lib.floors || []).forEach(f => {
       (f.desks || []).forEach(d => {
@@ -1550,7 +1424,6 @@
     document.getElementById('occupancyPercent').innerText = `%${occRatio}`;
     document.getElementById('progressFill').style.width = `${occRatio}%`;
 
-    // Bekleme sırası bandı
     const waitBanner = document.getElementById('waitlistBanner');
     if (total > 0 && free === 0) {
       waitBanner.style.display = 'flex';
@@ -1560,7 +1433,6 @@
       waitBanner.style.display = 'none';
     }
 
-    // Kat sekmeleri
     const floorTabs = document.getElementById('floorTabs');
     const floors = lib.floors || [];
     if (selectedFloorFilter !== 'all' && !floors.some(f => f.id === selectedFloorFilter)) {
@@ -1572,7 +1444,6 @@
     const filterBtn = document.getElementById('btnFilterFree');
     filterBtn.className = `filter-toggle ${filterFreeOnly ? 'active' : ''}`;
 
-    // Katlar & Masalar
     const container = document.getElementById('desksContainer');
     const visibleFloors = selectedFloorFilter === 'all' ? floors : floors.filter(f => f.id === selectedFloorFilter);
 
@@ -1711,7 +1582,6 @@
     try {
       const passHash = await sha256Hex(userInput + ':' + passInput);
 
-      // 1. Süper Yönetici Kontrolü (SHA-256)
       if (userInput === SUPER_ADMIN_USER && passHash === SUPER_ADMIN_HASH) {
         adminAuthRole = 'super';
         adminAllowedBranchId = null;
@@ -1721,7 +1591,6 @@
         return;
       }
 
-      // 2. Şube Yöneticisi Kontrolü
       const matchedLib = libraries.find(l =>
         l.branchAdminUser &&
         l.branchAdminUser.toLowerCase() === userInput &&
@@ -1761,7 +1630,6 @@
       adminAuthRole === 'super' ? '👑 Süper Yönetici (Halildemir72)' : `🏢 Şube Yöneticisi (${adminUsernameLabel})`;
     document.getElementById('adminCurrentLibName').innerText = lib.name;
 
-    // Süper yöneticiye özel kutular
     const isSuper = adminAuthRole === 'super';
     document.getElementById('superAdminBranchBox').style.display = isSuper ? 'block' : 'none';
     document.getElementById('superAdminCreateLibBox').style.display = isSuper ? 'block' : 'none';
@@ -1774,7 +1642,6 @@
         : 'ℹ️ Bu şube için henüz özel şube yöneticisi tanımlanmamış.';
     }
 
-    // Misafir & Kat listeleri
     const floors = lib.floors || [];
     const guestFloorSel = document.getElementById('guestFloorSelect');
     const adminFloorSel = document.getElementById('adminFloorSelect');
@@ -1783,7 +1650,6 @@
     adminFloorSel.innerHTML = floorOpts;
     populateGuestDeskSelect();
 
-    // Dolu masalar listesi
     const occSel = document.getElementById('occupiedDeskSelect');
     const occItems = [];
     floors.forEach(f => {
@@ -1798,7 +1664,6 @@
     occSel.innerHTML = occItems.length ? occItems.join('') : '<option value="">Şu an dolu masa yok</option>';
     updateAdminOccupiedDeskButtons();
 
-    // Arıza bildirimleri
     const issues = [];
     floors.forEach(f => {
       f.desks.forEach(d => {
@@ -1814,7 +1679,6 @@
     });
     document.getElementById('reportedIssuesList').innerHTML = issues.length ? issues.join('') : 'Şu an bildirilen aktif bir masa sorunu yok.';
 
-    // Konum & Wi-Fi bilgileri
     document.getElementById('libWifiInfoText').innerText = lib.wifiIp
       ? `✅ Kayıtlı Kütüphane IP Adresi: ${lib.wifiIp} (Sizin mevcut IP: ${userPublicIp || 'Bilinmiyor'})`
       : `ℹ️ Henüz Wi-Fi IP kilidi tanımlanmamış. (Mevcut IP: ${userPublicIp || 'Bilinmiyor'})`;
