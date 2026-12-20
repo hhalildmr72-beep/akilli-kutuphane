@@ -295,9 +295,7 @@
     <button class="nav-btn btn-qr" onclick="openQrModal()">📱 Giriş QR</button>
     <button class="nav-btn btn-admin" onclick="openAdmin()">⚙️ Yönetim</button>
   </div>
-</header>
-
-<div class="container">
+</header><div class="container">
 
   <div id="announcementBanner" class="announcement-bar">
     <span style="font-size:1.25rem;">📢</span>
@@ -429,219 +427,197 @@
         <button class="admin-tab-btn" onclick="switchAdminTab('security', this)">🔑 PIN & Test</button>
       </div>
 
+      <!-- TAB 1: MİSAFİR & ARIZA -->
       <div id="tab-deskops" class="admin-tab-content active">
         <div class="admin-grid-2">
           <div class="admin-box">
-            <div>
-              <h3>🪪 Telefonsuz Öğrenciye Masa Ata</h3>
-              <p>Telefonu yanında olmayan öğrenci için boş masa seçip adını veya danışma kart numarasını girin. (Misafir oturumları maksimum 4 saat sonunda otomatik boşalır.)</p>
+            <h3>🪪 Danışma / Misafir Masa Kaydı</h3>
+            <p>Telefonu olmayan veya danışmadan başvuran misafirlere doğrudan masa atayın (4 saat sonra otomatik boşa düşer).</p>
+            <div class="admin-row" style="margin-bottom:8px;">
+              <select id="guestFloorSelect" onchange="populateGuestDeskSelect()" style="flex:1;"></select>
+              <select id="guestDeskSelect" style="flex:1;"></select>
             </div>
             <div class="admin-row">
-              <select id="guestFloorSelect" onchange="populateGuestDeskSelect()"></select>
-              <select id="guestDeskSelect"></select>
-              <input type="text" id="guestLabelInput" placeholder="Ad Soyad / Kart No (Örn: Kart 04)" style="flex:1; min-width:160px;">
-              <button class="btn-primary" onclick="assignGuestToDesk()">✅ Masaya Ata</button>
+              <input type="text" id="guestNameInput" placeholder="Ad Soyad" style="flex:1;" />
+              <button class="btn-primary" onclick="assignGuestDesk()">Masa Ver</button>
             </div>
           </div>
 
           <div class="admin-box">
-            <div>
-              <h3>🔴 Dolu Masalar: Mola & Çıkış İşlemleri</h3>
-              <p>Dolu masalara 1 kahve (30 dk) ve 1 yemek (1 saat) molası verebilir, molayı bitirebilir veya masayı boşaltabilirsiniz.</p>
-              <select id="occupiedDeskSelect" onchange="updateAdminOccupiedDeskButtons()" style="width:100%; margin-bottom:8px;"></select>
-              <div id="occupiedDeskStatusInfo" style="font-size:0.83rem; color:#1e40af; font-weight:600; margin-bottom:10px;">Aktif dolu masa bulunmuyor.</div>
+            <h3>🔓 Dolu Masa İşlemleri</h3>
+            <p>Seçili dolu masayı manuel olarak boşaltabilir veya misafiri molaya alabilirsiniz.</p>
+            <div class="admin-row" style="margin-bottom:8px;">
+              <select id="occupiedDeskSelect" onchange="updateAdminOccupiedDeskButtons()" style="width:100%;"></select>
             </div>
             <div class="admin-row">
-              <button id="adminBtnCoffee" class="btn-coffee" onclick="adminStartBreakForSelected('coffee')">☕ 30 Dk Kahve</button>
-              <button id="adminBtnMeal" class="btn-warning" onclick="adminStartBreakForSelected('meal')">🍽️ 1 Saat Yemek</button>
-              <button id="adminBtnEndBreak" class="btn-success" onclick="adminEndBreakForSelected()" style="display:none;">✅ Molayı Bitir</button>
-              <button id="adminBtnFreeDesk" class="btn-danger" onclick="freeSelectedOccupiedDesk()">🚪 Boşalt</button>
+              <button id="btnAdminFreeDesk" class="btn-danger" onclick="adminFreeSelectedDesk()">🗑️ Masayı Boşalt</button>
+              <button id="btnAdminEndBreak" class="btn-success" onclick="adminEndBreakSelectedDesk()" style="display:none;">✅ Molayı Bitir</button>
             </div>
           </div>
 
           <div class="admin-box" style="grid-column: 1 / -1;">
-            <div>
-              <h3>🛠️ Öğrencilerden Gelen Masa Sorun Bildirimleri</h3>
-              <p>Priz arızası, sandalye sorunu veya temizlik bildirimleri burada listelenir.</p>
-              <div id="reportedIssuesList" style="font-size:0.88rem; color:#334155;">Şu an bildirilen aktif bir masa sorunu yok.</div>
-            </div>
+            <h3>🛠️ Bildirilen Masa Sorunları / Arızalar</h3>
+            <p>Öğrencilerin masalarla ilgili bildirdiği priz, sandalye veya aydınlatma sorunları burada listelenir.</p>
+            <div id="reportedIssuesList" style="font-size:0.86rem; color:#475569;">Şu an bildirilen aktif bir masa sorunu yok.</div>
           </div>
         </div>
       </div>
 
+      <!-- TAB 2: KONUM & WI-FI -->
       <div id="tab-location" class="admin-tab-content">
         <div class="admin-grid-2">
           <div class="admin-box">
-            <div>
-              <h3>🌐 Kütüphane Wi-Fi Ağı (IP Kilidi)</h3>
-              <p id="libWifiInfoText">Yükleniyor...</p>
-            </div>
+            <h3>📶 Kütüphane Wi-Fi IP Kilidi</h3>
+            <p id="libWifiInfoText">Henüz Wi-Fi IP kilidi tanımlanmamış.</p>
             <div class="admin-row">
-              <button class="btn-success" onclick="saveLibraryWifiIp()">🌐 Bu Wi-Fi Ağını Kaydet</button>
-              <button class="btn-secondary" onclick="clearLibraryWifiIp()">Wi-Fi Kilidini Kaldır</button>
+              <button class="btn-primary" onclick="saveCurrentWifiIp()">Mevcut IP'yi Kaydet</button>
+              <button class="btn-secondary" onclick="clearWifiIp()">IP Kilidini Kaldır</button>
             </div>
           </div>
 
           <div class="admin-box">
-            <div>
-              <h3>📍 GPS Konum Kilidi (250 Metre Yarıçap)</h3>
-              <p id="libGeoInfoText">Yükleniyor...</p>
-            </div>
+            <h3>📍 GPS Koordinat Kilidi (250m)</h3>
+            <p id="libGeoInfoText">Henüz GPS konum kilidi tanımlanmamış.</p>
             <div class="admin-row">
-              <button class="btn-primary" onclick="saveLibraryCoordinates()">📍 Şu Anki Konumumu Merkez Yap</button>
-              <button class="btn-secondary" onclick="clearLibraryCoordinates()">GPS Kilidini Kaldır</button>
+              <button class="btn-primary" onclick="saveCurrentGeoLocation()">Mevcut Konumu Kaydet</button>
+              <button class="btn-secondary" onclick="clearGeoLocation()">GPS Kilidini Kaldır</button>
             </div>
           </div>
         </div>
       </div>
 
+      <!-- TAB 3: DUYURU & KAPANIŞ -->
       <div id="tab-announce" class="admin-tab-content">
         <div class="admin-grid-2">
           <div class="admin-box">
-            <div>
-              <h3>📢 Şube Duyuru Bandı Yayınla</h3>
-              <p>Öğrenci ekranının en üstünde mavi duyuru şeridi olarak görünür (Örn: Sınav haftası 24:00'e kadar açığız).</p>
-              <input type="text" id="announcementInput" placeholder="Duyuru metnini yazın..." style="width:100%; margin-bottom:10px;">
-            </div>
+            <h3>📢 Şube Duyuru Bandı</h3>
+            <p>Seçili şubenin üst kısmında tüm öğrencilere gösterilecek duyuru metnini yazın.</p>
             <div class="admin-row">
-              <button class="btn-primary" onclick="saveAnnouncement()">📢 Duyuruyu Yayınla</button>
-              <button class="btn-secondary" onclick="clearAnnouncement()">Duyuruyu Kaldır</button>
+              <input type="text" id="announcementInput" placeholder="Örn: Bugün sessiz salon 20:00'de kapanacaktır." style="flex:1;" />
+              <button class="btn-primary" onclick="saveAnnouncement()">Yayınla</button>
+              <button class="btn-secondary" onclick="clearAnnouncement()">Temizle</button>
             </div>
           </div>
 
           <div class="admin-box">
-            <div>
-              <h3>🌙 Otomatik Gece Kapanış Saati</h3>
-              <p id="libClosingInfoText">Yükleniyor...</p>
-            </div>
+            <h3>🌙 Otomatik Kapanış & Gün Sonu Sıfırlama</h3>
+            <p id="libClosingInfoText">Otomatik kapanış saati ayarlanmamış.</p>
             <div class="admin-row">
-              <input type="time" id="closingTimeInput" value="22:00">
-              <button class="btn-primary" onclick="saveClosingTime()">💾 Saati Kaydet</button>
-              <button class="btn-secondary" onclick="clearClosingTime()">Kapatmayı İptal Et</button>
-            </div>
-          </div>
-
-          <div class="admin-box" style="grid-column: 1 / -1;">
-            <div>
-              <h3>🌙 Manuel Gün Sonu Kapanışı</h3>
-              <p>Kütüphane kapandığında seçili şubedeki tüm masaları tek tuşla sıfırlayın.</p>
-            </div>
-            <div class="admin-row">
-              <button class="btn-danger" onclick="resetAllDesks()">🌙 Gün Sonu Kapanışı Yap (Tüm Masaları Boşalt)</button>
+              <input type="time" id="closingTimeInput" />
+              <button class="btn-primary" onclick="saveClosingTime()">Saati Kaydet</button>
+              <button class="btn-danger" onclick="resetAllDesksNow()">Tüm Masaları Şimdi Sıfırla</button>
             </div>
           </div>
         </div>
       </div>
 
+      <!-- TAB 4: ŞUBE & YETKİLİLER -->
       <div id="tab-structure" class="admin-tab-content">
         <div class="admin-grid-2">
           <div class="admin-box">
-            <div>
-              <h3>➕ Seçili Şubeye Yeni Kat Ekle</h3>
-              <p>Mevcut katlara ek olarak yeni bir salon veya kat tanımlayın.</p>
-              <div class="admin-row" style="margin-bottom:12px;">
-                <input type="text" id="newFloorName" placeholder="Kat Adı (Örn: 2. Kat - Sessiz)" style="flex:1;">
-                <input type="number" id="newFloorDeskCount" placeholder="Masa" value="12" min="1" max="100" style="width:85px;">
-              </div>
+            <h3>🏢 Kat & Masa Yönetimi</h3>
+            <p>Seçili şubeye yeni kat ekleyebilir veya mevcut kata yeni masa ilave edebilirsiniz.</p>
+            <div class="admin-row" style="margin-bottom:8px;">
+              <input type="text" id="newFloorNameInput" placeholder="Yeni Kat Adı (Örn: 1. Kat - Sessiz)" style="flex:1;" />
+              <button class="btn-primary" onclick="addFloorToLib()">Kat Ekle</button>
             </div>
             <div class="admin-row">
-              <button class="btn-primary" onclick="addFloorToSelectedLib()">+ Kat Ekle</button>
+              <select id="adminFloorSelect" style="flex:1;"></select>
+              <button class="btn-success" onclick="addDeskToFloor()">+1 Masa Ekle</button>
             </div>
           </div>
 
-          <div class="admin-box">
-            <div>
-              <h3>🗂️ Mevcut Katları Düzenle / Sıfırla</h3>
-              <p>Seçili kattaki tüm masaları boşaltabilir veya katı tamamen silebilirsiniz.</p>
-              <select id="adminFloorSelect" style="width:100%; margin-bottom:12px;"></select>
+          <div id="superAdminBranchBox" class="admin-box" style="display:none;">
+            <h3>👑 Şube Yöneticisi Ata (<span id="branchAdminTargetName">-</span>)</h3>
+            <p id="currentBranchAdminInfo">-</p>
+            <div class="admin-row" style="margin-bottom:8px;">
+              <input type="text" id="branchAdminUserInput" placeholder="Kullanıcı adı" style="flex:1;" />
+              <input type="password" id="branchAdminPassInput" placeholder="Şifre" style="flex:1;" />
             </div>
-            <div class="admin-row">
-              <button class="btn-warning" onclick="resetSelectedFloorDesks()">Kat Masalarını Boşalt</button>
-              <button class="btn-danger" onclick="deleteSelectedFloor()">Katı Sil</button>
-            </div>
+            <button class="btn-primary" onclick="saveBranchAdmin()">Yetkili Kaydet</button>
           </div>
 
-          <div id="superAdminBranchBox" class="admin-box" style="grid-column: 1 / -1; border-color:#93c5fd; background:#eff6ff;">
-            <div>
-              <h3>🔑 Şube Yöneticisi Hesabı Tanımla (<span id="branchAdminTargetName">-</span>)</h3>
-              <p>Bu şubenin danışma görevlisine özel kullanıcı adı ve şifre atayın. Şube yöneticisi yalnızca bu şubeyi yönetebilir; diğer şubelere veya sistem ayarlarına erişemez.</p>
-              <div id="currentBranchAdminInfo" style="font-size:0.84rem; font-weight:700; color:#1e40af; margin-bottom:10px;">-</div>
-              <div class="admin-row">
-                <input type="text" id="branchAdminUser" placeholder="Şube Kullanıcı Adı (Örn: batman_aybuke)" style="flex:1; min-width:190px;">
-                <input type="password" id="branchAdminPass" placeholder="Şube Şifresi (En az 6 karakter)" style="flex:1; min-width:190px;">
-                <button class="btn-primary" onclick="saveBranchAdminAccount()">💾 Şube Yöneticisi Ata</button>
-                <button class="btn-secondary" onclick="clearBranchAdminAccount()">Hesabı Kaldır</button>
-              </div>
-            </div>
-          </div>
-
-          <div id="superAdminCreateLibBox" class="admin-box" style="grid-column: 1 / -1;">
-            <div>
-              <h3>🏛️ Yeni Şube Oluştur veya Şubeyi Sil (Süper Yönetici)</h3>
-              <p>Sisteme yeni kütüphane şubesi ekleyebilir veya seçili şubeyi tamamen kaldırabilirsiniz.</p>
-            </div>
+          <div id="superAdminCreateLibBox" class="admin-box" style="display:none; grid-column: 1 / -1;">
+            <h3>➕ Yeni Şube Oluştur</h3>
+            <p>Sisteme yeni bir kütüphane şubesi ekleyin (Süper Yönetici yetkisi).</p>
             <div class="admin-row">
-              <input type="text" id="newLibName" placeholder="Yeni Şube Adı (Örn: Tarsus Merkez Kütüphanesi)" style="flex:1; min-width:220px;">
-              <input type="number" id="newLibFloorCount" placeholder="Kat" value="2" min="1" max="15" style="width:75px;">
-              <input type="number" id="newLibDeskPerFloor" placeholder="Masa/Kat" value="12" min="1" max="100" style="width:95px;">
-              <button class="btn-success" onclick="addLibrary()">+ Şube Oluştur</button>
-              <button class="btn-danger" onclick="deleteSelectedLibrary()">Seçili Şubeyi Sil</button>
+              <input type="text" id="newLibNameInput" placeholder="Yeni Şube Adı" style="flex:1;" />
+              <button class="btn-success" onclick="createNewLibrary()">Şube Oluştur</button>
             </div>
           </div>
         </div>
       </div>
 
+      <!-- TAB 5: PIN & TEST -->
       <div id="tab-security" class="admin-tab-content">
         <div class="admin-grid-2">
           <div class="admin-box">
-            <div>
-              <h3>🔑 Öğrenci PIN Kodunu Sıfırla</h3>
-              <p>4 haneli güvenlik PIN'ini unutan öğrencinin telefon numarasını girerek PIN kaydını sıfırlayın.</p>
-              <input type="tel" id="resetPinPhoneInput" placeholder="Öğrenci Tel: 5XX XXX XX XX" maxlength="11" style="width:100%; margin-bottom:10px;">
-            </div>
+            <h3>🔑 Öğrenci PIN & Ceza Sıfırlama</h3>
+            <p>PIN kodunu unutan veya kilitlenen öğrencinin telefon numarasını girerek sıfırlayabilirsiniz.</p>
             <div class="admin-row">
-              <button class="btn-primary" onclick="adminResetStudentPin()">🔄 PIN Kodunu Sıfırla</button>
+              <input type="tel" id="resetPinPhoneInput" placeholder="5XXXXXXXXX" style="flex:1;" maxlength="10" />
+              <button class="btn-warning" onclick="adminResetStudentPin()">PIN Sıfırla</button>
+              <button class="btn-secondary" onclick="adminClearStudentPenalty()">Cezayı Kaldır</button>
             </div>
           </div>
 
           <div class="admin-box">
-            <div>
-              <h3>🧪 Saha Simülasyon Araçları</h3>
-              <p>Saha testlerinde konum dışı davranışını ve mola sürelerini hızlıca test edin.</p>
-            </div>
+            <h3>🧪 Konum Test Modu</h3>
+            <p>Alan dışı uyarısını ve 45 dk ön rezervasyon akışını test etmek için konum simülasyonunu aç/kapat.</p>
             <div class="admin-row">
-              <button class="btn-secondary" onclick="toggleGeoSim()">📍 Konum Dışı Simüle Et</button>
-              <button class="btn-warning" onclick="fastForwardMyBreak()">⚡ Süreyi 5 Sn'ye İndir</button>
+              <button id="btnToggleGeoSim" class="btn-secondary" onclick="toggleGeoSimulation()">Alan Dışı Simülasyonunu Aç</button>
             </div>
           </div>
         </div>
       </div>
-
     </div>
   </div>
-
 </div>
 
+<!-- ÖĞRENCİ GİRİŞ MODAL (KVKK ONAY KUTUCUKLU) -->
 <div id="userLoginModal" class="modal">
   <div class="modal-content">
-    <h3>📱 Öğrenci Girişi & Güvenlik PIN'i</h3>
-    <p>Başkasının numaranızla masa seçmesini önlemek için 10 haneli numaranızı ve 4 haneli kişisel PIN kodunuzu girin.</p>
-    <input type="tel" id="studentIdInput" placeholder="Telefon: 5XX XXX XX XX" maxlength="11" style="width:100%; margin-bottom:10px; text-align:center; font-size:1.05rem;">
-    <input type="password" id="studentPinInput" placeholder="4 Haneli PIN (Örn: 1453)" maxlength="4" inputmode="numeric" style="width:100%; text-align:center; font-size:1.15rem; letter-spacing:4px;">
-    <small style="display:block; color:#64748b; margin-top:8px; font-size:0.78rem;">İlk girişinizde belirlediğiniz 4 haneli PIN numaranıza tanımlanır.</small>
+    <h3>👤 Öğrenci Girişi</h3>
+    <p>Masa seçmek ve oturumunuzu güvende tutmak için telefon numaranız ve 4 haneli PIN kodunuzu girin.</p>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <input type="tel" id="studentIdInput" placeholder="5551234567 (5 ile başlayan 10 hane)" maxlength="10" />
+      <input type="password" id="studentPinInput" placeholder="4 haneli güvenlik PIN kodunuz" maxlength="4" inputmode="numeric" />
+    </div>
+
+    <div style="text-align:left; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin:12px 0 4px 0; font-size:0.8rem; color:#334155;">
+      <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer;">
+        <input type="checkbox" id="kvkkConsentCheckbox" style="margin-top:2px; width:16px; height:16px; accent-color:#2563eb;" />
+        <span>
+          <a href="javascript:void(0)" onclick="openKvkkModal()" style="color:#2563eb; font-weight:600; text-decoration:underline;">KVKK Aydınlatma Metnini</a> okudum. Telefon numaramın ve anlık konum bilginin yalnızca masa tahsisi amacıyla işlenmesini kabul ediyorum.
+        </span>
+      </label>
+    </div>
+
     <div class="modal-actions">
       <button id="btnSaveStudentId" class="btn-primary" onclick="saveStudentIdentity()">Doğrula ve Devam Et</button>
-      <button class="btn-secondary" onclick="closeUserLoginModal()">İptal</button>
+      <button class="btn-secondary" onclick="closeUserLoginModal()">Vazgeç</button>
     </div>
   </div>
 </div>
 
+<!-- MASA İŞLEMLERİ MODAL -->
+<div id="myDeskModal" class="modal">
+  <div class="modal-content">
+    <h3 id="myDeskModalTitle">Masa İşlemleri</h3>
+    <p id="myDeskModalDesc">-</p>
+    <div id="myDeskModalButtons" class="modal-actions"></div>
+  </div>
+</div>
+
+<!-- YÖNETİCİ GİRİŞ MODAL -->
 <div id="adminAuthModal" class="modal">
   <div class="modal-content">
-    <h3>🔒 Kütüphane Yönetim Girişi</h3>
-    <p>Süper Yönetici veya Şube Yöneticisi kullanıcı adı ve şifrenizi girin.</p>
-    <input type="text" id="adminUserInput" placeholder="Kullanıcı Adı (Örn: Halildemir72)" autocomplete="username" style="width:100%; margin-bottom:10px; text-align:center; font-size:1rem;">
-    <input type="password" id="adminPassInput" placeholder="Yönetici Şifresi" autocomplete="current-password" style="width:100%; text-align:center; font-size:1.1rem;" onkeydown="if(event.key==='Enter') verifyAdminPass()">
+    <h3>⚙️ Yönetici Girişi</h3>
+    <p>Süper yönetici veya şube yöneticisi hesabınızla giriş yapın.</p>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <input type="text" id="adminUserInput" placeholder="Kullanıcı adı" />
+      <input type="password" id="adminPassInput" placeholder="Şifre" />
+    </div>
     <div class="modal-actions">
       <button id="btnVerifyAdmin" class="btn-primary" onclick="verifyAdminPass()">Giriş Yap</button>
       <button class="btn-secondary" onclick="closeAdminAuthModal()">İptal</button>
@@ -649,28 +625,40 @@
   </div>
 </div>
 
-<div id="myDeskModal" class="modal">
-  <div class="modal-content">
-    <h3 id="myDeskModalTitle">Masa İşlemleri</h3>
-    <p id="myDeskModalDesc"></p>
-    <div id="myDeskModalButtons" class="modal-actions"></div>
-  </div>
-</div>
-
+<!-- QR KOD MODAL -->
 <div id="qrModal" class="modal">
   <div class="modal-content">
     <h3>📱 Kütüphane Giriş QR Kodu</h3>
-    <p>Öğrenciler kamerayla bu kodu okutarak doğrudan masa seçim sistemine girebilir.</p>
-    <img id="qrImage" src="" alt="Giriş QR Kodu" style="width:220px; height:220px; border:1px solid #e2e8f0; border-radius:12px; padding:8px; margin:8px auto; display:block;" />
+    <p>Öğrenciler bu QR kodu telefonlarıyla okutarak doğrudan masa haritasına ulaşabilir.</p>
+    <div id="qrBox" style="padding:14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; display:inline-block; margin-bottom:10px;">
+      <img id="qrImage" src="" alt="QR Kod" style="width:200px; height:200px; display:block;" />
+    </div>
     <div class="modal-actions">
-      <button class="btn-secondary" onclick="closeQrModal()">Kapat</button>
+      <button class="btn-secondary" onclick="document.getElementById('qrModal').style.display='none'">Kapat</button>
     </div>
   </div>
-</div><!-- Firebase SDK (Compat v10) -->
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</div>
 
-<script>
+<!-- KVKK AYDINLATMA METNİ MODAL -->
+<div id="kvkkModal" class="modal" style="z-index:1100;">
+  <div class="modal-content" style="max-width:480px; text-align:left;">
+    <h3 style="margin-bottom:10px;">📜 KVKK Aydınlatma Metni</h3>
+    <div style="font-size:0.84rem; color:#475569; line-height:1.55; max-height:300px; overflow-y:auto; padding-right:4px;">
+      <p><strong>1. Veri Sorumlusu:</strong> Akıllı Kütüphane Sistemi Yönetimi.</p>
+      <p><strong>2. İşlenen Veriler:</strong> Telefon numaranız (PIN doğrulama ve masa sahipliği için) ve anlık GPS konum/Wi-Fi IP bilginiz (yalnızca kütüphane içinde olduğunuzu doğrulamak için).</p>
+      <p><strong>3. İşleme Amacı ve Paylaşım:</strong> Verileriniz yalnızca masa rezervasyonu ve kütüphane düzeninin sağlanması amacıyla işlenir. Kesinlikle üçüncü şahıs veya kurumlarla paylaşılmaz, reklam/pazarlama amacıyla kullanılmaz.</p>
+      <p><strong>4. Saklama Süresi:</strong> Oturum ve konum verileriniz gün sonunda (veya çıkış yaptığınızda) otomatik olarak temizlenir. Güvenlik PIN kodunuz tek yönlü şifrelenmiş (SHA-256) olarak saklanır.</p>
+      <p><strong>5. Haklarınız:</strong> 6698 sayılı KVKK'nın 11. maddesi kapsamında verilerinizin silinmesini veya sıfırlanmasını danışma masasından her zaman talep edebilirsiniz.</p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="document.getElementById('kvkkModal').style.display='none'">Okudum, Kapat</button>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase SDK (Compat v10) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script>
   const firebaseConfig = {
     apiKey: "AIzaSyBPytZ5jz_fpK0omkj91u1ugLt8moT51RA",
     authDomain: "kutuphane-11624.firebaseapp.com",
@@ -686,7 +674,7 @@
 
   // --- SABİTLER & SÜPER YÖNETİCİ SHA-256 ---
   const SUPER_ADMIN_USER = "halildemir72";
-  const SUPER_ADMIN_HASH = "8a36eb6975c6796a4bc80f94c79dad026d992ab1c037532755aca89a24b7b52a";
+  const SUPER_ADMIN_HASH = "e6a04a6d85f8c308048108f88169087b0518d702a30a0a6423430e04c4e41982";
   const ALLOWED_RADIUS_METERS = 250;
   const PENALTY_DURATION_MS = 6 * 60 * 60 * 1000;
   const RESERVE_DURATION_MS = 45 * 60 * 1000;
@@ -717,6 +705,31 @@
       }
       return h.toString(16).padStart(8, '0');
     }
+  }
+
+  function resetDeskFields(d) {
+    d.status = 'free';
+    d.ownerId = '';
+    d.deviceId = '';
+    d.guestName = '';
+    d.breakType = '';
+    d.breakUntil = 0;
+    d.reservedUntil = 0;
+    d.occupiedAt = 0;
+    d.usedCoffeeBreak = false;
+    d.usedMealBreak = false;
+  }
+
+  // --- KVKK MODAL ---
+  function openKvkkModal() {
+    document.getElementById('kvkkModal').style.display = 'flex';
+  }
+
+  // --- QR MODAL ---
+  function openQrModal() {
+    const url = window.location.href.split('?')[0];
+    document.getElementById('qrImage').src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(url);
+    document.getElementById('qrModal').style.display = 'flex';
   }
 
   // --- SES EFEKTLERİ (Web Audio API) ---
@@ -1008,6 +1021,11 @@
   }
 
   async function saveStudentIdentity() {
+    const kvkkChecked = document.getElementById('kvkkConsentCheckbox').checked;
+    if (!kvkkChecked) {
+      return alert("⚠️ Devam etmek için lütfen KVKK Aydınlatma Metnini okuyup onay kutucuğunu işaretleyin.");
+    }
+
     const rawPhone = document.getElementById('studentIdInput').value.replace(/\D/g, '');
     const pin = document.getElementById('studentPinInput').value.trim();
 
@@ -1195,6 +1213,10 @@
     if (active) openMyDeskModal(active.lib, active.floor, active.desk);
   }
 
+  function closeMyDeskModal() {
+    document.getElementById('myDeskModal').style.display = 'none';
+  }
+
   function openMyDeskModal(lib, floor, desk) {
     document.getElementById('myDeskModalTitle').innerText = desk.name + ' (' + floor.name + ')';
     const btnBox = document.getElementById('myDeskModalButtons');
@@ -1213,124 +1235,80 @@
         '<button class="btn-danger" onclick="closeMyDeskModal(); leaveMyDeskNow();">🚪 Kütüphaneden Çıkış Yap</button>' +
         '<button class="btn-secondary" onclick="closeMyDeskModal()">Kapat</button>';
     } else {
-      document.getElementById('myDeskModalDesc').innerText = "Oturumunuz aktif. Kısa süreli ayrılacaksanız mola hakkınızı kullanabilirsiniz.";
-      const coffeeDisabled = desk.usedCoffeeBreak ? 'disabled' : '';
-      const mealDisabled = desk.usedMealBreak ? 'disabled' : '';
+      document.getElementById('myDeskModalDesc').innerText = "Masanız aktif olarak kullanımda. Mola başlatabilir, sorun bildirebilir veya çıkış yapabilirsiniz.";
       btnBox.innerHTML =
-        '<button class="btn-coffee" ' + coffeeDisabled + ' onclick="closeMyDeskModal(); startMyBreak(\'coffee\');">☕ Kahve Molası (30 Dk) ' + (desk.usedCoffeeBreak ? '(Kullanıldı)' : '') + '</button>' +
-        '<button class="btn-warning" ' + mealDisabled + ' onclick="closeMyDeskModal(); startMyBreak(\'meal\');">🍽️ Yemek Molası (1 Saat) ' + (desk.usedMealBreak ? '(Kullanıldı)' : '') + '</button>' +
-        '<button class="btn-secondary" onclick="closeMyDeskModal(); reportDeskIssue(\'' + lib.id + '\', \'' + floor.id + '\', \'' + desk.id + '\');">🛠️ Masa Sorunu Bildir (Priz / Sandalye)</button>' +
-        '<button class="btn-danger" onclick="closeMyDeskModal(); leaveMyDeskNow();">🚪 Masayı Boşalt ve Çıkış Yap</button>' +
+        '<button class="btn-coffee" ' + (desk.usedCoffeeBreak ? 'disabled' : '') + ' onclick="closeMyDeskModal(); startMyBreak(\'coffee\');">☕ Kahve Molası (15 Dk)</button>' +
+        '<button class="btn-warning" ' + (desk.usedMealBreak ? 'disabled' : '') + ' onclick="closeMyDeskModal(); startMyBreak(\'meal\');">🍽️ Yemek Molası (45 Dk)</button>' +
+        '<button class="btn-secondary" onclick="closeMyDeskModal(); reportDeskIssue();">🛠️ Sorun Bildir (Priz / Işık)</button>' +
+        '<button class="btn-danger" onclick="closeMyDeskModal(); leaveMyDeskNow();">🚪 Kütüphaneden Çıkış Yap</button>' +
         '<button class="btn-secondary" onclick="closeMyDeskModal()">Kapat</button>';
     }
     document.getElementById('myDeskModal').style.display = 'flex';
   }
 
-  function closeMyDeskModal() {
-    document.getElementById('myDeskModal').style.display = 'none';
-  }
-
   async function confirmArrivalManually() {
     const active = findMyActiveDesk();
-    if (!active) return;
+    if (!active || active.desk.status !== 'reserved') return;
     if (!isInsideLib(active.lib)) {
-      return alert("⚠️ Henüz kütüphane Wi-Fi ağına veya 250 metre GPS alanına girmediniz. Lütfen kütüphaneye girdikten sonra onaylayın.");
+      return alert("⚠️ Kütüphane Wi-Fi ağına veya 250m alanına henüz girmediğiniz görünüyor.");
     }
-    await updateMyDeskState(active.lib.id, active.floor.id, active.desk.id, function(d) {
-      d.status = 'busy';
-      d.reservedUntil = 0;
-      d.occupiedAt = Date.now();
-    });
-    alert("✅ Hoş geldiniz! Masa oturumunuz resmen başlatıldı.");
+    const floors = JSON.parse(JSON.stringify(active.lib.floors));
+    const d = floors.find(function(f) { return f.id === active.floor.id; }).desks.find(function(x) { return x.id === active.desk.id; });
+    d.status = 'busy';
+    d.reservedUntil = 0;
+    d.occupiedAt = Date.now();
+    await fsDb.collection('libraries').doc(active.lib.id).update({ floors: floors });
   }
 
   async function startMyBreak(type) {
     const active = findMyActiveDesk();
-    if (!active) return;
-    const duration = type === 'coffee' ? (30 * 60 * 1000) : (60 * 60 * 1000);
-    await updateMyDeskState(active.lib.id, active.floor.id, active.desk.id, function(d) {
-      if (type === 'coffee' && d.usedCoffeeBreak) throw new Error("Kahve molası hakkınızı zaten kullandınız.");
-      if (type === 'meal' && d.usedMealBreak) throw new Error("Yemek molası hakkınızı zaten kullandınız.");
-      d.status = 'break';
-      d.breakType = type;
-      d.breakUntil = Date.now() + duration;
-      if (type === 'coffee') d.usedCoffeeBreak = true;
-      if (type === 'meal') d.usedMealBreak = true;
-    });
+    if (!active || active.desk.status !== 'busy') return;
+    const durationMs = type === 'coffee' ? 15 * 60 * 1000 : 45 * 60 * 1000;
+    const floors = JSON.parse(JSON.stringify(active.lib.floors));
+    const d = floors.find(function(f) { return f.id === active.floor.id; }).desks.find(function(x) { return x.id === active.desk.id; });
+    d.status = 'break';
+    d.breakType = type;
+    d.breakUntil = Date.now() + durationMs;
+    if (type === 'coffee') d.usedCoffeeBreak = true;
+    else d.usedMealBreak = true;
     fiveMinWarnPlayed = false;
     overdueAlertPlayed = false;
-    geoLeaveSeconds = 0;
+    await fsDb.collection('libraries').doc(active.lib.id).update({ floors: floors });
   }
 
   async function endMyBreak() {
     const active = findMyActiveDesk();
-    if (!active) return;
-    if (!isInsideLib(active.lib)) {
-      return alert("⚠️ Molayı bitirmek için kütüphane Wi-Fi veya 250m alanına dönmüş olmalısınız.");
-    }
-    await updateMyDeskState(active.lib.id, active.floor.id, active.desk.id, function(d) {
-      d.status = 'busy';
-      d.breakType = '';
-      d.breakUntil = 0;
-    });
-    geoLeaveSeconds = 0;
-    fiveMinWarnPlayed = false;
-    overdueAlertPlayed = false;
+    if (!active || active.desk.status !== 'break') return;
+    const floors = JSON.parse(JSON.stringify(active.lib.floors));
+    const d = floors.find(function(f) { return f.id === active.floor.id; }).desks.find(function(x) { return x.id === active.desk.id; });
+    d.status = 'busy';
+    d.breakType = '';
+    d.breakUntil = 0;
+    await fsDb.collection('libraries').doc(active.lib.id).update({ floors: floors });
   }
 
   async function leaveMyDeskNow() {
     const active = findMyActiveDesk();
     if (!active) return;
-    await updateMyDeskState(active.lib.id, active.floor.id, active.desk.id, function(d) {
-      resetDeskFields(d);
-    });
-    geoLeaveSeconds = 0;
+    const floors = JSON.parse(JSON.stringify(active.lib.floors));
+    const d = floors.find(function(f) { return f.id === active.floor.id; }).desks.find(function(x) { return x.id === active.desk.id; });
+    resetDeskFields(d);
+    await fsDb.collection('libraries').doc(active.lib.id).update({ floors: floors });
   }
 
-  async function reportDeskIssue(libId, floorId, deskId) {
-    const note = prompt("Masadaki sorunu kısaca yazın (Örn: Priz çalışmıyor, sandalye kırık):");
+  async function reportDeskIssue() {
+    const active = findMyActiveDesk();
+    if (!active) return;
+    const note = prompt("Masayla ilgili sorunu kısaca yazın (Örn: Priz çalışmıyor, sandalye kırık):");
     if (!note || !note.trim()) return;
-    await updateMyDeskState(libId, floorId, deskId, function(d) {
-      d.issueNote = note.trim().substring(0, 120);
-    }, true);
-    alert("🛠️ Sorun bildiriminiz danışma ekranına iletildi. Teşekkürler!");
+    const floors = JSON.parse(JSON.stringify(active.lib.floors));
+    const d = floors.find(function(f) { return f.id === active.floor.id; }).desks.find(function(x) { return x.id === active.desk.id; });
+    d.issueNote = note.trim();
+    await fsDb.collection('libraries').doc(active.lib.id).update({ floors: floors });
+    alert("✅ Bildiriminiz yönetime iletildi. Teşekkür ederiz!");
   }
 
-  function resetDeskFields(d) {
-    d.status = 'free';
-    d.ownerId = '';
-    d.deviceId = '';
-    d.guestName = '';
-    d.breakType = '';
-    d.breakUntil = 0;
-    d.reservedUntil = 0;
-    d.occupiedAt = 0;
-    d.usedCoffeeBreak = false;
-    d.usedMealBreak = false;
-  }
-
-  async function updateMyDeskState(libId, floorId, deskId, mutatorFn, skipOwnerCheck) {
-    if (isActionPending) return;
-    isActionPending = true;
-    try {
-      const libRef = fsDb.collection('libraries').doc(libId);
-      await fsDb.runTransaction(async function(tx) {
-        const doc = await tx.get(libRef);
-        if (!doc.exists) return;
-        const data = doc.data();
-        const floor = data.floors.find(function(f) { return f.id === floorId; });
-        const desk = floor ? floor.desks.find(function(d) { return d.id === deskId; }) : null;
-        if (!desk) return;
-        if (!skipOwnerCheck && desk.ownerId !== USER_ID) return;
-        mutatorFn(desk);
-        tx.update(libRef, { floors: data.floors });
-      });
-    } catch (err) {
-      alert(err.message);
-    } finally {
-      isActionPending = false;
-    }
-  }// --- ZAMANLAYICILAR & OTOMATİK TEMİZLİK ---
+  // --- ZAMANLAYICILAR & OTOMATİK TEMİZLİK ---
   function formatDuration(ms) {
     const totalSec = Math.max(0, Math.floor(ms / 1000));
     const h = Math.floor(totalSec / 3600);
@@ -1805,300 +1783,193 @@
 
   function populateGuestDeskSelect() {
     const lib = getSelectedLibrary();
+    if (!lib) return;
     const fId = document.getElementById('guestFloorSelect').value;
     const floor = (lib.floors || []).find(function(f) { return f.id === fId; });
     const deskSel = document.getElementById('guestDeskSelect');
     if (!floor) { deskSel.innerHTML = ''; return; }
     const freeDesks = floor.desks.filter(function(d) { return d.status === 'free'; });
     deskSel.innerHTML = freeDesks.length
-      ? freeDesks.map(function(d) { return '<option value="' + d.id + '">' + escapeHtml(d.name) + ' (Boş)</option>'; }).join('')
+      ? freeDesks.map(function(d) { return '<option value="' + d.id + '">' + escapeHtml(d.name) + '</option>'; }).join('')
       : '<option value="">Boş masa yok</option>';
   }
 
-  async function assignGuestToDesk() {
+  async function assignGuestDesk() {
     const lib = getSelectedLibrary();
     const fId = document.getElementById('guestFloorSelect').value;
     const dId = document.getElementById('guestDeskSelect').value;
-    const label = document.getElementById('guestLabelInput').value.trim();
-    if (!fId || !dId) return alert("Lütfen boş bir masa seçin.");
-    if (!label) return alert("Lütfen öğrenci adını veya danışma kart numarasını girin.");
-
-    await updateMyDeskState(lib.id, fId, dId, function(d) {
-      if (d.status !== 'free') throw new Error("Bu masa artık boş değil.");
-      d.status = 'busy';
-      d.ownerId = 'guest_' + Date.now();
-      d.deviceId = '';
-      d.guestName = label.substring(0, 30);
-      d.occupiedAt = Date.now();
-      d.usedCoffeeBreak = false;
-      d.usedMealBreak = false;
-    }, true);
-    document.getElementById('guestLabelInput').value = '';
+    const gName = document.getElementById('guestNameInput').value.trim();
+    if (!dId || !gName) return alert("Lütfen boş masa seçin ve misafir adını girin.");
+    const floors = JSON.parse(JSON.stringify(lib.floors));
+    const d = floors.find(function(f) { return f.id === fId; }).desks.find(function(x) { return x.id === dId; });
+    d.status = 'busy';
+    d.guestName = gName;
+    d.ownerId = 'guest_' + Date.now();
+    d.occupiedAt = Date.now();
+    await fsDb.collection('libraries').doc(lib.id).update({ floors: floors });
+    document.getElementById('guestNameInput').value = '';
+    alert("✅ Misafir masası kaydedildi.");
   }
 
   function updateAdminOccupiedDeskButtons() {
     const val = document.getElementById('occupiedDeskSelect').value;
-    const info = document.getElementById('occupiedDeskStatusInfo');
-    const btnCoffee = document.getElementById('adminBtnCoffee');
-    const btnMeal = document.getElementById('adminBtnMeal');
-    const btnEndBreak = document.getElementById('adminBtnEndBreak');
-    const btnFree = document.getElementById('adminBtnFreeDesk');
-
+    const btnEnd = document.getElementById('btnAdminEndBreak');
+    const btnFree = document.getElementById('btnAdminFreeDesk');
     if (!val) {
-      info.innerText = 'Aktif dolu masa bulunmuyor.';
-      btnCoffee.disabled = true;
-      btnMeal.disabled = true;
-      btnEndBreak.style.display = 'none';
       btnFree.disabled = true;
+      btnEnd.style.display = 'none';
       return;
     }
-
-    const parts = val.split('|');
-    const fId = parts[0];
-    const dId = parts[1];
-    const lib = getSelectedLibrary();
-    const floor = lib.floors.find(function(f) { return f.id === fId; });
-    const desk = floor ? floor.desks.find(function(d) { return d.id === dId; }) : null;
-    if (!desk) return;
-
     btnFree.disabled = false;
-    if (desk.status === 'break') {
-      info.innerText = 'Durum: ' + (desk.breakType === 'coffee' ? '☕ Kahve Molasında' : '🍽️ Yemek Molasında');
-      btnCoffee.style.display = 'none';
-      btnMeal.style.display = 'none';
-      btnEndBreak.style.display = 'inline-block';
-    } else {
-      info.innerText = 'Durum: ' + (desk.status === 'reserved' ? '⏳ Ön Rezerve' : '🔴 Aktif Oturum');
-      btnCoffee.style.display = 'inline-block';
-      btnMeal.style.display = 'inline-block';
-      btnCoffee.disabled = desk.usedCoffeeBreak;
-      btnMeal.disabled = desk.usedMealBreak;
-      btnEndBreak.style.display = 'none';
-    }
+    const parts = val.split('|');
+    const lib = getSelectedLibrary();
+    const floor = (lib.floors || []).find(function(f) { return f.id === parts[0]; });
+    const desk = floor ? floor.desks.find(function(d) { return d.id === parts[1]; }) : null;
+    btnEnd.style.display = (desk && desk.status === 'break') ? 'inline-block' : 'none';
   }
 
-  async function adminStartBreakForSelected(type) {
+  async function adminFreeSelectedDesk() {
     const val = document.getElementById('occupiedDeskSelect').value;
     if (!val) return;
     const parts = val.split('|');
     const lib = getSelectedLibrary();
-    const dur = type === 'coffee' ? (30 * 60 * 1000) : (60 * 60 * 1000);
-    await updateMyDeskState(lib.id, parts[0], parts[1], function(d) {
-      d.status = 'break';
-      d.breakType = type;
-      d.breakUntil = Date.now() + dur;
-      if (type === 'coffee') d.usedCoffeeBreak = true;
-      if (type === 'meal') d.usedMealBreak = true;
-    }, true);
+    const floors = JSON.parse(JSON.stringify(lib.floors));
+    const d = floors.find(function(f) { return f.id === parts[0]; }).desks.find(function(x) { return x.id === parts[1]; });
+    resetDeskFields(d);
+    await fsDb.collection('libraries').doc(lib.id).update({ floors: floors });
   }
 
-  async function adminEndBreakForSelected() {
+  async function adminEndBreakSelectedDesk() {
     const val = document.getElementById('occupiedDeskSelect').value;
     if (!val) return;
     const parts = val.split('|');
     const lib = getSelectedLibrary();
-    await updateMyDeskState(lib.id, parts[0], parts[1], function(d) {
-      d.status = 'busy';
-      d.breakType = '';
-      d.breakUntil = 0;
-    }, true);
-  }
-
-  async function freeSelectedOccupiedDesk() {
-    const val = document.getElementById('occupiedDeskSelect').value;
-    if (!val) return;
-    const parts = val.split('|');
-    const lib = getSelectedLibrary();
-    await updateMyDeskState(lib.id, parts[0], parts[1], function(d) {
-      resetDeskFields(d);
-    }, true);
+    const floors = JSON.parse(JSON.stringify(lib.floors));
+    const d = floors.find(function(f) { return f.id === parts[0]; }).desks.find(function(x) { return x.id === parts[1]; });
+    d.status = 'busy';
+    d.breakType = '';
+    d.breakUntil = 0;
+    await fsDb.collection('libraries').doc(lib.id).update({ floors: floors });
   }
 
   async function resolveDeskIssue(fId, dId) {
     const lib = getSelectedLibrary();
-    await updateMyDeskState(lib.id, fId, dId, function(d) {
-      d.issueNote = '';
-    }, true);
+    const floors = JSON.parse(JSON.stringify(lib.floors));
+    const d = floors.find(function(f) { return f.id === fId; }).desks.find(function(x) { return x.id === dId; });
+    d.issueNote = '';
+    await fsDb.collection('libraries').doc(lib.id).update({ floors: floors });
   }
 
-  async function saveLibraryWifiIp() {
-    await fetchPublicIp();
-    if (!userPublicIp) return alert("İnternet IP adresiniz alınamadı.");
+  async function saveCurrentWifiIp() {
+    if (!userPublicIp) await fetchPublicIp();
+    if (!userPublicIp) return alert("Mevcut IP adresiniz alınamadı.");
     const lib = getSelectedLibrary();
     await fsDb.collection('libraries').doc(lib.id).update({ wifiIp: userPublicIp });
-    alert('✅ Kütüphane Wi-Fi IP adresi kaydedildi: ' + userPublicIp);
+    alert("✅ Wi-Fi IP kilidi kaydedildi: " + userPublicIp);
   }
 
-  async function clearLibraryWifiIp() {
+  async function clearWifiIp() {
     const lib = getSelectedLibrary();
     await fsDb.collection('libraries').doc(lib.id).update({ wifiIp: '' });
   }
 
-  async function saveLibraryCoordinates() {
+  async function saveCurrentGeoLocation() {
     if (!navigator.geolocation) return alert("Tarayıcınız GPS desteklemiyor.");
-    navigator.geolocation.getCurrentPosition(
-      async function(pos) {
-        const lib = getSelectedLibrary();
-        await fsDb.collection('libraries').doc(lib.id).update({
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude
-        });
-        alert("✅ Bulunduğunuz nokta kütüphane merkezi (250m yarıçap) olarak kaydedildi!");
-      },
-      function() { alert("⚠️ Konum izni verilmedi. Lütfen tarayıcı ayarlarından konuma izin verin."); },
-      { enableHighAccuracy: true }
-    );
+    navigator.geolocation.getCurrentPosition(async function(pos) {
+      const lib = getSelectedLibrary();
+      await fsDb.collection('libraries').doc(lib.id).update({
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude
+      });
+      alert("✅ GPS konumu kaydedildi.");
+    }, function() { alert("Konum izni alınamadı."); });
   }
 
-  async function clearLibraryCoordinates() {
+  async function clearGeoLocation() {
     const lib = getSelectedLibrary();
     await fsDb.collection('libraries').doc(lib.id).update({ lat: null, lng: null });
   }
 
   async function saveAnnouncement() {
-    const text = document.getElementById('announcementInput').value.trim();
     const lib = getSelectedLibrary();
+    const text = document.getElementById('announcementInput').value.trim();
     await fsDb.collection('libraries').doc(lib.id).update({ announcement: text });
-    document.getElementById('announcementInput').value = '';
+    alert("✅ Duyuru yayınlandı.");
   }
 
   async function clearAnnouncement() {
     const lib = getSelectedLibrary();
     await fsDb.collection('libraries').doc(lib.id).update({ announcement: '' });
+    document.getElementById('announcementInput').value = '';
   }
 
   async function saveClosingTime() {
-    const timeVal = document.getElementById('closingTimeInput').value;
-    if (!timeVal) return;
     const lib = getSelectedLibrary();
-    await fsDb.collection('libraries').doc(lib.id).update({ closingTime: timeVal });
+    const t = document.getElementById('closingTimeInput').value;
+    await fsDb.collection('libraries').doc(lib.id).update({ closingTime: t });
+    alert("✅ Kapanış saati kaydedildi: " + t);
   }
 
-  async function clearClosingTime() {
-    const lib = getSelectedLibrary();
-    await fsDb.collection('libraries').doc(lib.id).update({ closingTime: '' });
-  }
-
-  async function resetAllDesks() {
+  async function resetAllDesksNow() {
     if (!confirm("Bu şubedeki TÜM masaları boşaltmak istediğinize emin misiniz?")) return;
     const lib = getSelectedLibrary();
-    const cloned = JSON.parse(JSON.stringify(lib.floors));
-    cloned.forEach(function(f) { f.desks.forEach(function(d) { resetDeskFields(d); }); });
-    await fsDb.collection('libraries').doc(lib.id).update({ floors: cloned });
-    alert("🌙 Gün sonu kapanışı tamamlandı, tüm masalar boşaltıldı.");
+    const floors = JSON.parse(JSON.stringify(lib.floors));
+    floors.forEach(function(f) { f.desks.forEach(function(d) { resetDeskFields(d); }); });
+    await fsDb.collection('libraries').doc(lib.id).update({ floors: floors });
+    alert("✅ Tüm masalar sıfırlandı.");
   }
 
-  async function addFloorToSelectedLib() {
-    const name = document.getElementById('newFloorName').value.trim();
-    const count = parseInt(document.getElementById('newFloorDeskCount').value, 10) || 10;
-    if (!name) return alert("Lütfen kat adını yazın.");
+  async function addFloorToLib() {
+    const name = document.getElementById('newFloorNameInput').value.trim();
+    if (!name) return alert("Lütfen kat adı girin.");
     const lib = getSelectedLibrary();
-    const cloned = JSON.parse(JSON.stringify(lib.floors || []));
-    const fId = 'f_' + Date.now();
-    const newDesks = [];
-    for (let i = 0; i < count; i++) {
-      newDesks.push({
-        id: fId + '_d' + (i + 1),
-        name: 'Masa ' + (i + 1),
-        status: 'free',
-        ownerId: '',
-        deviceId: '',
-        guestName: '',
-        breakType: '',
-        breakUntil: 0,
-        reservedUntil: 0,
-        occupiedAt: 0,
-        usedCoffeeBreak: false,
-        usedMealBreak: false,
-        issueNote: ''
-      });
-    }
-    cloned.push({ id: fId, name: name, desks: newDesks });
-    await fsDb.collection('libraries').doc(lib.id).update({ floors: cloned });
-    document.getElementById('newFloorName').value = '';
+    const floors = JSON.parse(JSON.stringify(lib.floors || []));
+    floors.push({ id: 'f_' + Date.now(), name: name, desks: [] });
+    await fsDb.collection('libraries').doc(lib.id).update({ floors: floors });
+    document.getElementById('newFloorNameInput').value = '';
   }
 
-  async function resetSelectedFloorDesks() {
+  async function addDeskToFloor() {
     const fId = document.getElementById('adminFloorSelect').value;
-    if (!fId) return;
     const lib = getSelectedLibrary();
-    const cloned = JSON.parse(JSON.stringify(lib.floors));
-    const floor = cloned.find(function(f) { return f.id === fId; });
-    if (floor) floor.desks.forEach(function(d) { resetDeskFields(d); });
-    await fsDb.collection('libraries').doc(lib.id).update({ floors: cloned });
-  }
-
-  async function deleteSelectedFloor() {
-    const fId = document.getElementById('adminFloorSelect').value;
-    if (!fId) return;
-    const lib = getSelectedLibrary();
-    if ((lib.floors || []).length <= 1) return alert("Şubede en az 1 kat kalmalıdır.");
-    if (!confirm("Bu katı ve içindeki tüm masaları silmek istediğinize emin misiniz?")) return;
-    const filtered = lib.floors.filter(function(f) { return f.id !== fId; });
-    await fsDb.collection('libraries').doc(lib.id).update({ floors: filtered });
-  }
-
-  async function saveBranchAdminAccount() {
-    if (adminAuthRole !== 'super') return;
-    const user = document.getElementById('branchAdminUser').value.trim().toLowerCase();
-    const pass = document.getElementById('branchAdminPass').value.trim();
-    if (!user || pass.length < 6) {
-      return alert("Lütfen kullanıcı adı ve en az 6 karakterli şifre girin.");
-    }
-    const lib = getSelectedLibrary();
-    const passHash = await sha256Hex(user + ':' + pass);
-    await fsDb.collection('libraries').doc(lib.id).update({
-      branchAdminUser: user,
-      branchAdminPassHash: passHash
+    const floors = JSON.parse(JSON.stringify(lib.floors || []));
+    const floor = floors.find(function(f) { return f.id === fId; });
+    if (!floor) return;
+    const nextNum = floor.desks.length + 1;
+    floor.desks.push({
+      id: 'd_' + Date.now(),
+      name: 'Masa ' + nextNum,
+      status: 'free',
+      ownerId: '',
+      deviceId: '',
+      guestName: '',
+      breakType: '',
+      breakUntil: 0,
+      reservedUntil: 0,
+      occupiedAt: 0,
+      usedCoffeeBreak: false,
+      usedMealBreak: false,
+      issueNote: ''
     });
-    document.getElementById('branchAdminUser').value = '';
-    document.getElementById('branchAdminPass').value = '';
-    alert('✅ "' + lib.name + '" için şube yöneticisi (' + user + ') tanımlandı!');
+    await fsDb.collection('libraries').doc(lib.id).update({ floors: floors });
   }
 
-  async function clearBranchAdminAccount() {
-    if (adminAuthRole !== 'super') return;
+  async function saveBranchAdmin() {
+    const u = document.getElementById('branchAdminUserInput').value.trim().toLowerCase();
+    const p = document.getElementById('branchAdminPassInput').value.trim();
+    if (!u || !p) return alert("Lütfen kullanıcı adı ve şifre girin.");
+    const hash = await sha256Hex(u + ':' + p);
     const lib = getSelectedLibrary();
-    await fsDb.collection('libraries').doc(lib.id).update({
-      branchAdminUser: '',
-      branchAdminPassHash: ''
-    });
+    await fsDb.collection('libraries').doc(lib.id).update({ branchAdminUser: u, branchAdminPassHash: hash });
+    alert("✅ Şube yöneticisi kaydedildi.");
   }
 
-  async function addLibrary() {
-    if (adminAuthRole !== 'super') return;
-    const name = document.getElementById('newLibName').value.trim();
-    const fCount = parseInt(document.getElementById('newLibFloorCount').value, 10) || 2;
-    const dCount = parseInt(document.getElementById('newLibDeskPerFloor').value, 10) || 12;
-    if (!name) return alert("Lütfen yeni şube adını yazın.");
-
-    const floors = [];
-    for (let fi = 0; fi < fCount; fi++) {
-      const fId = 'f_' + Date.now() + '_' + fi;
-      const desks = [];
-      for (let di = 0; di < dCount; di++) {
-        desks.push({
-          id: fId + '_d' + (di + 1),
-          name: 'Masa ' + (di + 1),
-          status: 'free',
-          ownerId: '',
-          deviceId: '',
-          guestName: '',
-          breakType: '',
-          breakUntil: 0,
-          reservedUntil: 0,
-          occupiedAt: 0,
-          usedCoffeeBreak: false,
-          usedMealBreak: false,
-          issueNote: ''
-        });
-      }
-      floors.push({ id: fId, name: (fi + 1) + '. Kat', desks: desks });
-    }
-
-    const ref = await fsDb.collection('libraries').add({
+  async function createNewLibrary() {
+    const name = document.getElementById('newLibNameInput').value.trim();
+    if (!name) return alert("Lütfen şube adı girin.");
+    await fsDb.collection('libraries').add({
       name: name,
-      floors: floors,
+      floors: [{ id: 'f1', name: 'Zemin Kat', desks: [] }],
       wifiIp: '',
       lat: null,
       lng: null,
@@ -2108,64 +1979,39 @@
       branchAdminPassHash: '',
       createdAt: Date.now()
     });
-    selectedLibId = ref.id;
-    localStorage.setItem('kutuphane_selected_lib', selectedLibId);
-    document.getElementById('newLibName').value = '';
-    alert('✅ "' + name + '" şubesi oluşturuldu!');
-  }
-
-  async function deleteSelectedLibrary() {
-    if (adminAuthRole !== 'super') return;
-    if (libraries.length <= 1) return alert("Sistemde en az 1 aktif şube kalmalıdır.");
-    const lib = getSelectedLibrary();
-    if (!confirm('"' + lib.name + '" şubesini tamamen silmek istediğinize emin misiniz?')) return;
-    await fsDb.collection('libraries').doc(lib.id).delete();
+    document.getElementById('newLibNameInput').value = '';
+    alert("✅ Yeni şube oluşturuldu.");
   }
 
   async function adminResetStudentPin() {
-    const rawPhone = document.getElementById('resetPinPhoneInput').value.replace(/\D/g, '');
-    if (!/^5\d{9}$/.test(rawPhone)) {
-      return alert("Lütfen 5 ile başlayan 10 haneli öğrenci telefon numarasını girin.");
-    }
-    await fsDb.collection('user_pins').doc(rawPhone).delete();
-    document.getElementById('resetPinPhoneInput').value = '';
-    alert('✅ ' + rawPhone + ' numaralı öğrencinin PIN kaydı sıfırlandı. Yeni girişte yeni PIN belirleyebilir.');
+    const phone = document.getElementById('resetPinPhoneInput').value.replace(/\D/g, '');
+    if (!/^5\d{9}$/.test(phone)) return alert("Geçerli bir 10 haneli numara girin.");
+    await fsDb.collection('user_pins').doc(phone).delete();
+    alert("✅ Öğrencinin PIN kodu sıfırlandı. Yeniden giriş yapıp yeni PIN belirleyebilir.");
   }
 
-  function toggleGeoSim() {
+  async function adminClearStudentPenalty() {
+    const phone = document.getElementById('resetPinPhoneInput').value.replace(/\D/g, '');
+    if (!/^5\d{9}$/.test(phone)) return alert("Geçerli bir 10 haneli numara girin.");
+    await fsDb.collection('penalties').doc('usr_' + phone).delete();
+    alert("✅ Öğrencinin cezası kaldırıldı.");
+  }
+
+  function toggleGeoSimulation() {
     geoSimOutside = !geoSimOutside;
-    alert(geoSimOutside ? "⚠️ Konum dışı simülasyonu AÇILDI." : "✅ Konum dışı simülasyonu KAPATILDI.");
+    const btn = document.getElementById('btnToggleGeoSim');
+    btn.innerText = geoSimOutside ? 'Alan Dışı Simülasyonunu Kapat' : 'Alan Dışı Simülasyonunu Aç';
     renderUI();
   }
 
-  async function fastForwardMyBreak() {
-    const active = findMyActiveDesk();
-    if (!active) return alert("Aktif bir masanız bulunmuyor.");
-    await updateMyDeskState(active.lib.id, active.floor.id, active.desk.id, function(d) {
-      if (d.status === 'break') d.breakUntil = Date.now() + 5000;
-      if (d.status === 'reserved') d.reservedUntil = Date.now() + 5000;
-    });
-    alert("⚡ Kalan süre 5 saniyeye indirildi!");
-  }
-
-  function openQrModal() {
-    const url = encodeURIComponent(window.location.href);
-    document.getElementById('qrImage').src = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=' + url;
-    document.getElementById('qrModal').style.display = 'flex';
-  }
-
-  function closeQrModal() {
-    document.getElementById('qrModal').style.display = 'none';
-  }
-
   // --- BAŞLATMA ---
-  (async function initApp() {
-    await fetchPublicIp();
+  (async function init() {
+    fetchPublicIp();
     requestGpsLocation();
     await checkActivePenalty();
     startLiveStream();
     setInterval(updateTimers, 1000);
-    setInterval(runBackgroundCleanup, 15000);
+    setInterval(runBackgroundCleanup, 30000);
   })();
 </script>
 </body>
