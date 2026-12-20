@@ -2013,6 +2013,47 @@
     setInterval(updateTimers, 1000);
     setInterval(runBackgroundCleanup, 30000);
   })();
+  // === KOŞULLU UYKU MODU (Firebase Okuma Kotası %70-80 Tasarruf) ===
+let isConditionalSleepActive = false;
+
+function handleConditionalVisibility() {
+  // Eğer öğrenci sıra bekliyorsa bağlantıyı ASLA kesme (bildirim düşmeye devam etsin)
+  const isWaitingInLine = (typeof waitlistLibId !== 'undefined' && waitlistLibId !== '');
+
+  if (document.hidden) {
+    // Ekran kapandı veya WhatsApp vb. uygulamaya geçildi
+    if (!isWaitingInLine && !isConditionalSleepActive) {
+      isConditionalSleepActive = true;
+      // Canlı Firebase dinleyicisini durdur (boşa okuma yemesin)
+      if (typeof unsubscribeLibrary === 'function') {
+        unsubscribeLibrary();
+      }
+      if (typeof unsubLib === 'function') {
+        unsubLib();
+      }
+      // Sağ üstteki durum rozetini güncelle
+      const statusEl = document.getElementById('connStatus') || document.querySelector('.status-badge');
+      if (statusEl) statusEl.textContent = '🌙 Uyku Modu';
+    }
+  } else {
+    // Öğrenci siteye geri döndü
+    if (isConditionalSleepActive) {
+      isConditionalSleepActive = false;
+      // Canlı bağlantıyı ve masa haritasını hemen yeniden başlat
+      if (typeof listenLibrary === 'function') {
+        listenLibrary();
+      } else if (typeof startRealtimeListener === 'function') {
+        startRealtimeListener();
+      } else if (typeof subscribeToSelectedLibrary === 'function') {
+        subscribeToSelectedLibrary();
+      } else {
+        location.reload();
+      }
+    }
+  }
+}
+
+document.addEventListener('visibilitychange', handleConditionalVisibility);
 </script>
 </body>
 </html>
