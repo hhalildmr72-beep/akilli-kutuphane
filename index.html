@@ -314,10 +314,15 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    @media (max-width: 640px) {
+   @media (max-width: 640px) {
       header { padding: 14px; position: static; }
       .brand h1 { font-size: 1.02rem; }
-      .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .grid { grid-template-columns: repeat(3, 1fr); gap: 7px; }
+      .desk { padding: 10px 4px; border-radius: 11px; gap: 3px; }
+      .desk-icon { font-size: 1.1rem; }
+      .desk-name { font-size: 0.78rem; }
+      .desk-sub { font-size: 0.62rem; }
+      .desk-status { font-size: 0.6rem; padding: 2px 6px; }
       .admin-grid-2 { grid-template-columns: 1fr; }
     }
   </style>
