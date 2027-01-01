@@ -810,6 +810,7 @@
 
   function sendBrowserNotification(title, body) {
     playAlertChime();
+    askNotificationPermission();
     if ("Notification" in window && Notification.permission === "granted") {
       try { new Notification(title, { body: body }); } catch (e) {}
     }
@@ -1487,6 +1488,7 @@
         if (rem <= 5 * 60 * 1000 && !fiveMinWarnPlayed) {
           fiveMinWarnPlayed = true;
           sendBrowserNotification("⏳ Mola Bitimine 5 Dakika Kaldı!", "Lütfen masanıza doğru harekete geçin.");
+          sendPhoneNotification("⏳ Mola Bitimine 5 Dakika Kaldı!", "Lütfen masanıza doğru harekete geçin.", "mola-5dk");
         }
       } else {
         breakOverBanner.style.display = 'flex';
@@ -1496,6 +1498,7 @@
         if (!overdueAlertPlayed) {
           overdueAlertPlayed = true;
           sendBrowserNotification("🚨 Mola Süreniz Doldu!", "2 dakika içinde masanıza dönüp onay vermezseniz masanız boşa düşecek!");
+          sendPhoneNotification("⚠️ Mola Süreniz Doldu!", "2 dakika içinde masanıza dönüp onay vermezseniz masanız boşa düşecektir.", "mola-2dk");
         }
       }
       return;
@@ -2112,6 +2115,39 @@ function handleConditionalVisibility() {
 }
 
 document.addEventListener('visibilitychange', handleConditionalVisibility);
+  if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+async function askNotificationPermission() {
+  if (!('Notification' in window)) return false;
+  if (Notification.permission === 'granted') return true;
+  if (Notification.permission === 'denied') return false;
+  const result = await Notification.requestPermission();
+  return result === 'granted';
+}
+
+async function sendPhoneNotification(title, body, tag = 'kutuphane-uyari') {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  try {
+    if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.ready;
+      await reg.showNotification(title, {
+        body,
+        tag,
+        renotify: true,
+        vibrate: [200, 100, 200],
+        requireInteraction: true
+      });
+    } else {
+      new Notification(title, { body, tag });
+    }
+  } catch (err) {
+    console.warn('Bildirim gönderilemedi:', err);
+  }
+}
 </script>
 </body>
 </html>
