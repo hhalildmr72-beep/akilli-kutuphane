@@ -1225,6 +1225,7 @@
       : 'Şu an kütüphane dışındasınız. ' + desk.name + ' masasını 45 dakikalığına ÖN REZERVE etmek istiyor musunuz?\n\n⚠️ Uyarı: 45 dakika içinde kütüphaneye gelip onaylamazsanız 6 saat ceza uygulanır.';
 
     if (!confirm(confirmMsg)) return;
+    askNotificationPermission();
 
     isActionPending = true;
     try {
