@@ -351,6 +351,7 @@
   <div class="nav-actions">
     <button class="nav-btn btn-student" onclick="switchView('student')">🪑 Masa Haritası</button>
     <button class="nav-btn btn-qr" onclick="openQrModal()">📱 Giriş QR</button>
+    <button class="nav-btn" onclick="openInfoModal()">ℹ️ Bilgi Notu</button>
     <button class="nav-btn btn-admin" onclick="openAdmin()">⚙️ Yönetim</button>
   </div>
 </header><div class="container">
@@ -679,6 +680,40 @@
     <div class="modal-actions">
       <button id="btnVerifyAdmin" class="btn-primary" onclick="verifyAdminPass()">Giriş Yap</button>
       <button class="btn-secondary" onclick="closeAdminAuthModal()">İptal</button>
+    </div>
+  </div>
+</div>
+  <!-- BİLGİ NOTU MODALI -->
+<div id="infoModal" class="modal" onclick="if(event.target === this) closeInfoModal()">
+  <div class="modal-content" style="max-width:460px; text-align:left; max-height:85vh; overflow-y:auto;">
+    <h3 style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">ℹ️ Uygulama Bilgi Notu &amp; Kurallar</h3>
+    <p style="margin-bottom:14px;">Sistemi sorunsuz kullanmak için kısa özet:</p>
+
+    <div style="display:flex; flex-direction:column; gap:10px; font-size:0.83rem; line-height:1.45; color:var(--text-secondary);">
+      <div style="background:var(--bg); border:1px solid var(--border); padding:10px 12px; border-radius:var(--radius-md);">
+        <strong style="color:var(--text); display:block; margin-bottom:2px;">⏳ Ön Rezervasyon (45 Dk)</strong>
+        Uzaktan masa ayırdığınızda 45 dk içinde kütüphaneye gelip onaylamazsanız masa otomatik boşa düşer.
+      </div>
+      <div style="background:var(--bg); border:1px solid var(--border); padding:10px 12px; border-radius:var(--radius-md);">
+        <strong style="color:var(--text); display:block; margin-bottom:2px;">☕ Mola &amp; Bildirimler</strong>
+        Mola bitimine <strong>5 dk</strong> ve <strong>2 dk</strong> kala telefonunuza bildirim düşer. Süresi dolan masa sıfırlanır.
+      </div>
+      <div style="background:var(--bg); border:1px solid var(--border); padding:10px 12px; border-radius:var(--radius-md);">
+        <strong style="color:var(--text); display:block; margin-bottom:2px;">📍 Konum (GPS) &amp; Wi-Fi Doğrulama</strong>
+        Masa alma/onaylama işlemleri kütüphane içi Wi-Fi veya <strong>belirlenen GPS mesafe sınırı</strong> içinde yapılabilir.
+      </div>
+      <div style="background:var(--primary-soft); border:1px solid var(--primary-border); padding:10px 12px; border-radius:var(--radius-md); color:#dbeafe;">
+        <strong style="display:block; margin-bottom:2px;">📱 iPhone (iOS) Bildirim İpucu</strong>
+        iPhone'da bildirim almak için Safari'de <em>Paylaş → Ana Ekrana Ekle</em> diyerek uygulama olarak açmalısınız.
+      </div>
+      <div style="background:var(--bg); border:1px solid var(--border); padding:10px 12px; border-radius:var(--radius-md);">
+        <strong style="color:var(--text); display:block; margin-bottom:2px;">🔒 Gizlilik &amp; Güvenlik (KVKK)</strong>
+        Telefon numaralarınız maskelenerek (<code>5XX***XXXX</code>) gösterilir. PIN kodunuz SHA-256 ile şifrelenir.
+      </div>
+    </div>
+
+    <div class="modal-actions" style="margin-top:16px;">
+      <button class="btn-primary" onclick="closeInfoModal()">Anladım, Kapat</button>
     </div>
   </div>
 </div>
@@ -2148,6 +2183,8 @@ async function sendPhoneNotification(title, body, tag = 'kutuphane-uyari') {
   } catch (err) {
     console.warn('Bildirim gönderilemedi:', err);
   }
+  function openInfoModal() { document.getElementById('infoModal').style.display = 'flex'; }
+function closeInfoModal() { document.getElementById('infoModal').style.display = 'none'; }
 }
 </script>
 </body>
